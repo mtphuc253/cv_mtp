@@ -43,12 +43,13 @@ function profileText() {
 
   lines.push("\nPROJECTS")
   for (const p of projects) {
-    const t = p.technologies
-    lines.push(`- ${p.title} — ${p.subtitle}. Phuc's role: ${p.role}. Repo: ${p.link}`)
-    for (const d of p.description) lines.push(`    * ${d}`)
-    lines.push(
-      `    Tech — frontend: ${t.frontend.join(", ")}; backend: ${t.backend.join(", ")}; database: ${t.database.join(", ")}; others: ${t.others.join(", ")}`,
-    )
+    const role = p.role ? ` Phuc's role: ${p.role}.` : ""
+    const link = p.link ? ` Link: ${p.link}` : " (no public link)"
+    lines.push(`- ${p.title} (${p.kind}) — ${p.subtitle}.${role}${link}`)
+    lines.push(`    ${p.summary}`)
+    for (const d of p.bullets) lines.push(`    * ${d}`)
+    const tech = Object.entries(p.technologies).map(([area, items]) => `${area}: ${items.join(", ")}`)
+    lines.push(`    Tech — ${tech.join("; ")}`)
   }
 
   lines.push("\nSKILLS")
@@ -63,8 +64,14 @@ function profileText() {
   )
   for (const h of education.highlights) lines.push(`    * ${h}`)
 
-  lines.push("\nCERTIFICATES")
-  for (const c of certificates) lines.push(`- ${c.title} (${c.provider})`)
+  lines.push("\nCERTIFICATES (Coursera)")
+  for (const t of certificateTracks) {
+    const own = t.kind
+      ? `, earned the ${t.kind === "specialization" ? "Specialization" : "Professional"} certificate (${t.date}, ${verifyUrl(t.code, t.kind)})`
+      : ""
+    lines.push(`- ${t.title}, ${t.org}${own}. Courses:`)
+    for (const c of t.courses) lines.push(`    * ${c.title} (${c.date})`)
+  }
 
   return lines.join("\n")
 }
