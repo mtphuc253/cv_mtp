@@ -12,13 +12,14 @@ export const LAMP_GROUPS = [
   { id: "desk", label: "Desk lamp" },
 ]
 
+// The room as it opens: night, every lamp on, the ceiling lights violet (the user's own setting).
 export const DEFAULT_LIGHTING = {
-  time: 0, // 0 noon, 0.5 sunset, 1 night
+  time: 1, // 0 noon, 0.5 sunset, 1 night
   lamps: [
-    { on: true, color: "#ffc98f", strength: 1 },
-    { on: true, color: "#ffd6a0", strength: 1 },
-    { on: false, color: "#fff0dc", strength: 1 },
-    { on: true, color: "#ffd6a0", strength: 1 },
+    { on: true, color: "#ffc98f", strength: 1.3 },
+    { on: true, color: "#ffd6a0", strength: 1.25 },
+    { on: true, color: "#d112f8", strength: 1 },
+    { on: true, color: "#ffd6a0", strength: 1.25 },
   ],
 }
 

@@ -22,7 +22,9 @@ const BASE_AZ = 0 // the camera looks square into the room from the south, at th
 // how far you can drag it round: from square on to the south-east, never past the full west wall
 const AZ_MIN = (-4 * Math.PI) / 180
 const AZ_MAX = (56 * Math.PI) / 180
-const START_ZOOM = 0.86 // a little closer than the whole room with its margins
+// The view the page opens on (and Reset view returns to), the user's own choice: turned 34° towards the
+// south-east corner, a little lower than BASE_EL, the room filling the screen.
+const START = { az: (34 * Math.PI) / 180, el: (-5 * Math.PI) / 180, zoom: 0.875 }
 const BASE_EL = (48 * Math.PI) / 180
 const SCREEN_FILL = 0.92 // how much of the viewport a focused screen takes
 const KEYS = {
@@ -905,7 +907,7 @@ const copyPose = (a, b) => {
 function CameraRig({ sim, focusId, view, screenView, resetRef, onUse }) {
   const { camera, size, gl } = useThree()
   const orbit = useRef({ fx: ROOM.x + ROOM.w / 2, fy: 1, fz: ROOM.z + ROOM.d / 2, az: BASE_AZ, el: BASE_EL, dist: 16, ready: false })
-  const user = useRef({ az: 0, el: 0, zoom: START_ZOOM })
+  const user = useRef({ ...START })
   const cur = useRef(pose())
   const from = useRef(pose())
   const live = useRef(pose())
@@ -998,7 +1000,7 @@ function CameraRig({ sim, focusId, view, screenView, resetRef, onUse }) {
 
   useEffect(() => {
     resetRef.current = () => {
-      user.current = { az: 0, el: 0, zoom: START_ZOOM }
+      user.current = { ...START }
       if (sim.current.look) sim.current.look.pitch = 0
     }
   }, [resetRef, sim])

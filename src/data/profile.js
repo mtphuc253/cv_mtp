@@ -219,9 +219,9 @@ export const projects = [
     },
     link: "https://cv-mtp.vercel.app/house",
     images: [
-      "/projects/3d-portfolio/room.webp",
+      "/projects/3d-portfolio/room-violet.webp",
       "/projects/3d-portfolio/night.webp",
-      "/projects/3d-portfolio/first-person.webp",
+      "/projects/3d-portfolio/screen-chat.webp",
       "/projects/3d-portfolio/book.webp",
     ],
   },
