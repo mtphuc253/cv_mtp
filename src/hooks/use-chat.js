@@ -12,7 +12,9 @@ const uid = (prefix) => `${prefix}-${Date.now().toString(36)}-${counter++}`
 
 // Topic threads are pre-made: a visitor question + Phuc's rich answer.
 // Anything the visitor types is appended to the active thread (or starts a new one).
-function createInitialState() {
+// `initialTopic` opens on that topic with its answer already shown (a screen in the 3D office); without it the
+// chat lands on the introduction ("Who is Phuc?"), and the empty home screen is only reached via "New chat".
+function createInitialState(initialTopic) {
   const threads = {}
   for (const topic of topics) {
     threads[topic.id] = {
@@ -25,8 +27,9 @@ function createInitialState() {
       ],
     }
   }
-  // Land on the introduction ("Who is Phuc?"); the empty home screen is only reached via "New chat".
-  return { threads, customIds: [], activeId: topics[0].id, revealed: {}, streaming: false }
+  const activeId = threads[initialTopic] ? initialTopic : topics[0].id
+  const revealed = threads[initialTopic] ? { [initialTopic]: true } : {}
+  return { threads, customIds: [], activeId, revealed, streaming: false }
 }
 
 function patchMessage(state, threadId, messageId, patch) {
@@ -87,8 +90,8 @@ function toHistory(messages) {
   })
 }
 
-export function useChat() {
-  const [state, dispatch] = useReducer(reducer, undefined, createInitialState)
+export function useChat(initialTopic) {
+  const [state, dispatch] = useReducer(reducer, initialTopic, createInitialState)
   const stateRef = useRef(state)
   const abortRef = useRef(null)
 

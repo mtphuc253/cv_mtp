@@ -372,7 +372,7 @@ const SKILLS = (() => {
   return spreads
 })()
 
-const capstone = projects.find((p) => p.featured)
+const capstone = projects.find((p) => p.capstone)
 
 const EDUCATION = (() => {
   const ink = INK.education

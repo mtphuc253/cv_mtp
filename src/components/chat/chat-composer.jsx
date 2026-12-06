@@ -2,21 +2,30 @@
 
 import { useEffect, useRef, useState } from "react"
 import { ArrowUp, Square } from "lucide-react"
+import { useChatEmbedded } from "@/components/chat/chat-embed"
 import { MAX_INPUT } from "@/hooks/use-chat"
 
 export function ChatComposer({ onSend, onStop, streaming }) {
   const [value, setValue] = useState("")
   const textareaRef = useRef(null)
+  const embedded = useChatEmbedded()
 
-  // Focus on desktop only; on touch devices it would pop the keyboard open.
+  // Focus on desktop only; on touch devices it would pop the keyboard open. Not on a screen in the 3D office,
+  // where the keys belong to the room until the visitor clicks into the box.
   useEffect(() => {
-    if (window.matchMedia("(pointer: fine)").matches) textareaRef.current?.focus()
-  }, [])
+    if (!embedded && window.matchMedia("(pointer: fine)").matches) textareaRef.current?.focus()
+  }, [embedded])
 
   // Grow with the text, up to ~6 lines.
   useEffect(() => {
     const el = textareaRef.current
     if (!el) return
+    // Empty, it is one line. (Measured while the box has no width yet, as on a screen in the 3D office that is
+    // still switching on, the placeholder would wrap and the box would open tall.)
+    if (!value) {
+      el.style.height = ""
+      return
+    }
     el.style.height = "auto"
     el.style.height = `${Math.min(el.scrollHeight, 160)}px`
   }, [value])
@@ -42,6 +51,11 @@ export function ChatComposer({ onSend, onStop, streaming }) {
         value={value}
         onChange={(e) => setValue(e.target.value)}
         onKeyDown={(e) => {
+          // Escape leaves the box, so the next one reaches the page (in the 3D office: back to the room)
+          if (e.key === "Escape") {
+            e.currentTarget.blur()
+            return
+          }
           // isComposing: don't send while a Vietnamese (Telex/VNI) syllable is still being composed.
           if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
             e.preventDefault()

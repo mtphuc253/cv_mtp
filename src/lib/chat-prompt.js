@@ -1,5 +1,5 @@
+import { certificateTracks, verifyUrl } from "@/data/certificates"
 import {
-  certificates,
   education,
   english,
   experienceGroups,

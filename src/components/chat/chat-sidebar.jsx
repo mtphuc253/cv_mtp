@@ -16,6 +16,7 @@ import {
   SidebarTrigger,
   useSidebar,
 } from "@/components/ui/sidebar"
+import { useChatEmbedded } from "@/components/chat/chat-embed"
 import { Logo } from "@/components/chat/logo"
 import { ProfileMenu } from "@/components/chat/profile-menu"
 import { profile } from "@/data/profile"
@@ -25,13 +26,15 @@ import { cn } from "@/lib/utils"
 const SECTION_LABEL = "px-3.5 text-sm font-medium text-muted-foreground"
 
 // One sidebar row. The selected "pill" is shared (layoutId) so it glides from the
-// previously selected row to the new one instead of jumping.
+// previously selected row to the new one instead of jumping. Not on a screen in the 3D office: the screen is
+// scaled, and a shared layout animation measures in the window's pixels, so the pill would glide too far.
 function NavItem({ active, icon: Icon, onClick, href, external, children }) {
+  const embedded = useChatEmbedded()
   const content = (
     <>
       {active && (
         <motion.span
-          layoutId="nav-pill"
+          layoutId={embedded ? undefined : "nav-pill"}
           aria-hidden
           transition={{ type: "spring", stiffness: 420, damping: 34 }}
           className="absolute inset-0 rounded-full bg-[#a8c7fa]/[0.16]"
@@ -67,7 +70,8 @@ function NavItem({ active, icon: Icon, onClick, href, external, children }) {
   )
 }
 
-export function ChatSidebar({ activeId, recentThreads, onNewChat, onOpenThread }) {
+// `collapsible`: "offcanvas" slides off the page's side; "none" is a plain column, for the chat on a screen.
+export function ChatSidebar({ activeId, recentThreads, onNewChat, onOpenThread, collapsible = "offcanvas" }) {
   const { isMobile, setOpenMobile } = useSidebar()
 
   // On mobile the sidebar is a drawer: close it once a choice is made.
@@ -77,7 +81,7 @@ export function ChatSidebar({ activeId, recentThreads, onNewChat, onOpenThread }
   }
 
   return (
-    <Sidebar collapsible="offcanvas">
+    <Sidebar collapsible={collapsible}>
       <SidebarHeader className="px-4 pb-1 pt-4">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3 px-1">

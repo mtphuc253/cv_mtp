@@ -6,6 +6,7 @@ import Image from "next/image"
 import { motion } from "framer-motion"
 import {
   Award,
+  Box,
   CalendarDays,
   ChevronDown,
   ChevronRight,
@@ -17,12 +18,14 @@ import {
   Linkedin,
   Lock,
   Mail,
+  Palette,
   MapPin,
   Megaphone,
   MousePointerClick,
   Package,
   Phone,
   Search,
+  Smartphone,
   Server,
   Database,
   Cloud,
@@ -30,12 +33,14 @@ import {
   X,
   Bot,
 } from "lucide-react"
+import { CertificateBrowser } from "@/components/chat/certificate-browser"
+import { useChatEmbedded } from "@/components/chat/chat-embed"
 import { ProfileAvatar } from "@/components/chat/profile-avatar"
 import { TechChip } from "@/components/chat/tech-chip"
 import { useSmoothText } from "@/hooks/use-smooth-text"
 import { cn } from "@/lib/utils"
+import { certificateImage } from "@/data/certificates"
 import {
-  certificates,
   education,
   english,
   experienceGroups,
@@ -315,7 +320,7 @@ function TabTile({ tab, value, label, selected, onSelect }) {
   )
 }
 
-const GROUP_ICONS = { product: Package, ai: Bot, content: Megaphone, data: Database, seo: Search }
+const GROUP_ICONS = { product: Package, design: Palette, ai: Bot, content: Megaphone, data: Database, seo: Search }
 
 // Groups with a `metric` become tabs: the area and its number up front, what was built below.
 function ImpactTabs({ groups }) {
@@ -458,7 +463,10 @@ function ExperienceResponse() {
 
 /* ---------- Projects ---------- */
 
+// The rows a project's technologies can have, in this order; a project lists only the areas it uses.
 const TECH_ROWS = [
+  { key: "graphics", label: "3D & graphics", icon: Box },
+  { key: "mobile", label: "Mobile", icon: Smartphone },
   { key: "frontend", label: "Frontend", icon: Globe },
   { key: "backend", label: "Backend", icon: Server },
   { key: "database", label: "Database", icon: Database },
@@ -471,34 +479,39 @@ function ProjectCard({ project }) {
   const [failed, setFailed] = useState(() => new Set())
   const images = project.images.filter((src) => !failed.has(src))
   const markFailed = (src) => setFailed((prev) => new Set(prev).add(src))
+  const github = project.link && hostOf(project.link) === "github.com"
+  const rows = TECH_ROWS.filter(({ key }) => project.technologies[key]?.length)
 
   return (
     <>
       <Card>
-        {project.featured && (
-          <div className="mb-3 text-xs font-semibold uppercase tracking-wider text-[#a8c7fa]">Featured project</div>
+        {project.kind && <div className="mb-3 text-xs font-semibold uppercase tracking-wider text-[#a8c7fa]">{project.kind}</div>}
+
+        {project.link ? (
+          <a
+            href={project.link}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="group inline-flex items-center gap-2 text-lg font-bold transition-colors hover:text-[#d3e3fd]"
+          >
+            {project.title}
+            <ExternalLink className="size-4 opacity-0 transition-opacity group-hover:opacity-100" />
+          </a>
+        ) : (
+          <h3 className="text-lg font-bold">{project.title}</h3>
         )}
-
-        <a
-          href={project.link}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="group inline-flex items-center gap-2 text-lg font-bold transition-colors hover:text-[#d3e3fd]"
-        >
-          {project.title}
-          <ExternalLink className="size-4 opacity-0 transition-opacity group-hover:opacity-100" />
-        </a>
         <div className="mt-1 text-sm text-white">{project.subtitle}</div>
-        <div className="mt-2 text-sm font-medium text-[#a8c7fa]">Role: {project.role}</div>
+        {project.role && <div className="mt-2 text-sm font-medium text-[#a8c7fa]">Role: {project.role}</div>}
 
-        <div className="mt-4">
-          <Bullets items={project.description} />
+        <p className="mt-4 leading-7 text-white">{project.summary}</p>
+        <div className="mt-3">
+          <Bullets items={project.bullets} />
         </div>
 
         <dl className="mt-5 space-y-3">
-          {TECH_ROWS.map(({ key, label, icon: Icon }) => (
+          {rows.map(({ key, label, icon: Icon }) => (
             <div key={key} className="flex flex-wrap items-center gap-2">
-              <dt className="flex w-24 shrink-0 items-center gap-1.5 text-xs font-medium text-white">
+              <dt className="flex w-28 shrink-0 items-center gap-1.5 text-xs font-medium text-white">
                 <Icon className="size-3.5" />
                 {label}
               </dt>
@@ -537,11 +550,13 @@ function ProjectCard({ project }) {
           </div>
         )}
 
-        <div className="mt-5">
-          <PillLink href={project.link} icon={Github} external>
-            View on GitHub
-          </PillLink>
-        </div>
+        {project.link && (
+          <div className="mt-5">
+            <PillLink href={project.link} icon={github ? Github : Globe} external>
+              {github ? "View on GitHub" : `Visit ${hostOf(project.link)}`}
+            </PillLink>
+          </div>
+        )}
       </Card>
 
       {selected && (
@@ -649,38 +664,24 @@ function EducationResponse() {
 
 /* ---------- Certificates ---------- */
 
+// The certificates as a viewer (certificate-browser.jsx), the same one the TV in the 3D office shows. On that
+// screen the room's keys drive it.
 function CertificatesResponse() {
+  const embedded = useChatEmbedded()
+  const [selected, setSelected] = useState(null)
   return (
     <div>
       <Reveal>
-        <Intro>{"Yes! Phuc has completed these courses:"}</Intro>
+        <Intro>{"Yes! Phuc has these Coursera certificates. Pick a track, then a certificate to see it and verify it."}</Intro>
       </Reveal>
-      <div className="grid gap-3 sm:grid-cols-2">
-        {certificates.map((cert, i) => (
-          <Reveal key={cert.title} delay={0.08 + i * 0.08}>
-            <Card className="h-full p-5">
-              <div className="flex items-start justify-between gap-3">
-                <div>
-                  <h3 className="font-semibold leading-snug">{cert.title}</h3>
-                  <div className="mt-1 text-sm font-medium text-[#a8c7fa]">{cert.provider}</div>
-                </div>
-                <Award className="size-5 shrink-0 text-[#a8c7fa]" />
-              </div>
-              {cert.link && (
-                <a
-                  href={cert.link}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="mt-4 inline-flex items-center gap-2 text-sm text-white transition-colors hover:text-[#d3e3fd]"
-                >
-                  <ExternalLink className="size-4" />
-                  View certificate
-                </a>
-              )}
-            </Card>
-          </Reveal>
-        ))}
-      </div>
+      <Reveal delay={0.08}>
+        <Card>
+          <CertificateBrowser keyboard={embedded} onOpen={setSelected} />
+        </Card>
+      </Reveal>
+      {selected && (
+        <ImageLightbox src={certificateImage(selected.code)} alt={`${selected.title} certificate`} onClose={() => setSelected(null)} />
+      )}
     </div>
   )
 }

@@ -178,13 +178,18 @@ function bootTexture() {
   })
 }
 
-// What the website looks like before its content arrives: the portfolio site of screen-sites.jsx in outline,
-// laid out at the same design width, so the real page fades in over it without a jump.
+// What the chat on a screen looks like before its content arrives: the chat of screen-sites.jsx in outline (the
+// sidebar with its topic open, the question, the start of the answer and the message box), laid out at the same
+// design width, so the real page fades in over it without a jump.
 const SITE_W = 1280
 const BG = "#0f0f0f"
+const SIDEBAR = "#1f1f1f"
 const CARD = "#1e1f20"
+const SECONDARY = "#282a2c"
 const TEXT = "rgba(227,227,227,0.55)"
 const DIM = "rgba(196,199,197,0.3)"
+const BRIGHT = "rgba(255,255,255,0.6)"
+const BLUE = "rgba(168,199,250,0.6)"
 
 function glow(ctx, cx, cy, rx, ry) {
   ctx.save()
@@ -208,10 +213,85 @@ function logoTile(ctx, x, y, s) {
   ctx.fillText("MP", x + s / 2, y + s / 2 + 1)
 }
 
-const TOPIC_ROW = { experience: 1, projects: 2 } // its row in the side nav's "About Phuc" list
-const TITLE_W = { experience: 196, projects: 222 } // the width of the page title
+const TOPIC_ROW = { experience: 1, projects: 2, certificates: 5 } // its row in the sidebar's "About Phuc" list
+const QUESTION_W = { experience: 340, projects: 310, certificates: 330 } // the visitor's question bubble
 
-function siteTexture(topic, aspect) {
+// A bullet: the chevron and a line of text.
+function bulletLine(ctx, x, y, w) {
+  roundRect(ctx, x, y + 3, 10, 10, 3, "rgba(168,199,250,0.55)")
+  roundRect(ctx, x + 22, y, w - 22, 14, 6, TEXT)
+}
+
+// The start of each answer's card, inside its padding: from (x, y), `w` wide.
+const CARD_BODY = {
+  experience(ctx, x, y, w) {
+    roundRect(ctx, x, y, 200, 20, 8, BRIGHT)
+    roundRect(ctx, x, y + 32, 270, 15, 6, BLUE)
+    roundRect(ctx, x, y + 56, 170, 12, 5, DIM)
+    roundRect(ctx, x + w - 180, y, 180, 30, 15, SECONDARY)
+    const sw = (w - 16) / 2
+    for (let i = 0; i < 2; i++) {
+      const sx = x + i * (sw + 16)
+      roundRect(ctx, sx, y + 90, sw, 30, [12, 12, 0, 0], "#2a2b2d")
+      roundRect(ctx, sx, y + 120, sw, Math.round((sw * 700) / 1440), [0, 0, 12, 12], "rgba(255,255,255,0.12)")
+    }
+  },
+  projects(ctx, x, y, w) {
+    roundRect(ctx, x, y, 130, 11, 5, BLUE)
+    roundRect(ctx, x, y + 26, 150, 20, 8, BRIGHT)
+    roundRect(ctx, x, y + 56, 420, 13, 5, TEXT)
+    for (let i = 0; i < 2; i++) roundRect(ctx, x, y + 92 + i * 28, i ? w * 0.6 : w, 14, 6, BRIGHT)
+    for (let i = 0; i < 6; i++) bulletLine(ctx, x, y + 164 + i * 28, i % 2 ? w * 0.72 : w)
+  },
+  certificates(ctx, x, y, w) {
+    ;[214, 112, 86].reduce((cx, pw, i) => {
+      roundRect(ctx, cx, y, pw, 32, 16, i === 2 ? "#0056d2" : SECONDARY)
+      return cx + pw + 8
+    }, x)
+    // the certificate on show, then what it is
+    const iw = Math.round(w * 0.54)
+    const ih = Math.round(iw / 1.293)
+    const iy = y + 52
+    roundRect(ctx, x, iy, iw, ih, 16, "#f6f5f2")
+    roundRect(ctx, x + iw * 0.66, iy, iw * 0.2, ih * 0.78, 0, "#e2e5ea")
+    roundRect(ctx, x + 22, iy + 34, 96, 18, 4, "#d9dbe0")
+    roundRect(ctx, x + 22, iy + 96, 140, 14, 6, "#cfd2d8")
+    roundRect(ctx, x + 22, iy + 128, 170, 10, 5, "#dcdfe4")
+    roundRect(ctx, x + 22, iy + ih - 50, 90, 8, 4, "#dcdfe4")
+    const tx = x + iw + 28
+    const tw = w - iw - 28
+    const ty = iy + ih / 2 - 124
+    roundRect(ctx, tx, ty, 186, 30, 15, "rgba(168,199,250,0.14)")
+    roundRect(ctx, tx, ty + 44, tw, 20, 8, BRIGHT)
+    roundRect(ctx, tx, ty + 72, tw * 0.62, 20, 8, BRIGHT)
+    roundRect(ctx, tx, ty + 104, 190, 14, 6, BLUE)
+    for (let i = 0; i < 2; i++) {
+      roundRect(ctx, tx + i * 120, ty + 140, 70, 9, 4, DIM)
+      roundRect(ctx, tx + i * 120, ty + 158, 96, 13, 6, TEXT)
+    }
+    roundRect(ctx, tx, ty + 204, 196, 40, 20, "#004a77")
+    // the tracks (they wrap onto a second line), then the track's certificates between round arrows
+    let tx2 = x
+    let ry = iy + ih + 24
+    ;[208, 188, 214, 250].forEach((pw, i) => {
+      if (tx2 + pw > x + w) {
+        tx2 = x
+        ry += 44
+      }
+      roundRect(ctx, tx2, ry, pw, 36, 18, i === 0 ? "#a8c7fa" : SECONDARY)
+      tx2 += pw + 8
+    })
+    for (const cx of [x + 18, x + w - 18]) {
+      ctx.fillStyle = SECONDARY
+      ctx.beginPath()
+      ctx.arc(cx, ry + 100, 18, 0, Math.PI * 2)
+      ctx.fill()
+    }
+    for (let i = 0; i < 4; i++) roundRect(ctx, x + 48 + i * 134, ry + 52, 124, 96, 8, i === 0 ? "#f6f5f2" : "rgba(246,245,242,0.55)")
+  },
+}
+
+function chatTexture(topic, aspect) {
   const h = Math.round(SITE_W / aspect)
   return canvasTexture(SITE_W, h, (ctx, w) => {
     ctx.fillStyle = BG
@@ -219,21 +299,24 @@ function siteTexture(topic, aspect) {
     const side = 304
     const main = w - side
     glow(ctx, side + main * 0.52, h * 0.8, main * 0.42, h * 0.5)
-    // side nav
-    ctx.fillStyle = "#1f1f1f"
+
+    // the sidebar: Phuc AI, New chat, the topics (this one open), the links, and the profile at the foot
+    ctx.fillStyle = SIDEBAR
     ctx.fillRect(0, 0, side, h)
     logoTile(ctx, 20, 20, 32)
-    roundRect(ctx, 64, 29, 116, 15, 6, TEXT)
+    roundRect(ctx, 64, 29, 72, 15, 6, TEXT)
+    roundRect(ctx, 260, 28, 16, 16, 4, DIM)
     const row = (y, tw, active) => {
       if (active) roundRect(ctx, 20, y, 264, 44, 22, "rgba(168,199,250,0.16)")
       roundRect(ctx, 34, y + 12, 20, 20, 5, active ? "rgba(211,227,253,0.75)" : TEXT)
       roundRect(ctx, 68, y + 15, tw, 14, 6, active ? "rgba(211,227,253,0.75)" : TEXT)
     }
-    roundRect(ctx, 34, 102, 84, 12, 5, DIM)
-    ;[96, 118, 128, 132, 76, 92, 92].forEach((tw, i) => row(128 + i * 46, tw, i === TOPIC_ROW[topic]))
-    roundRect(ctx, 34, 482, 40, 12, 5, DIM)
-    ;[98, 60, 70].forEach((tw, i) => row(504 + i * 46, tw, false))
-    ctx.fillStyle = "#1f1f1f"
+    row(72, 72, false)
+    roundRect(ctx, 34, 146, 84, 12, 5, DIM)
+    ;[96, 118, 128, 132, 76, 92, 92].forEach((tw, i) => row(172 + i * 46, tw, i === TOPIC_ROW[topic]))
+    roundRect(ctx, 34, 514, 40, 12, 5, DIM)
+    ;[98, 60, 70].forEach((tw, i) => row(540 + i * 46, tw, false))
+    ctx.fillStyle = SIDEBAR
     ctx.fillRect(0, h - 76, side, 76)
     ctx.fillStyle = "#5a5f66"
     ctx.beginPath()
@@ -241,67 +324,32 @@ function siteTexture(topic, aspect) {
     ctx.fill()
     roundRect(ctx, 76, h - 52, 104, 13, 5, TEXT)
     roundRect(ctx, 76, h - 33, 150, 10, 5, DIM)
-    // header, the page title and the first card
-    roundRect(ctx, w - 16 - 152, 12, 152, 40, 20, "#004a77")
-    const x0 = side + (main - 768) / 2 + 16
-    roundRect(ctx, x0, 80, 40, 40, 12, "rgba(168,199,250,0.14)")
-    roundRect(ctx, x0 + 52, 89, TITLE_W[topic], 22, 8, "rgba(255,255,255,0.6)")
-    roundRect(ctx, x0, 150, 380, 15, 6, TEXT)
-    const cardTop = 192
-    roundRect(ctx, x0, cardTop, 736, h - cardTop + 40, 24, CARD)
-    roundRect(ctx, x0 + 28, cardTop + 30, 430, 20, 8, "rgba(255,255,255,0.6)")
-    roundRect(ctx, x0 + 28, cardTop + 60, 240, 15, 6, "rgba(168,199,250,0.6)")
-    roundRect(ctx, x0 + 28, cardTop + 84, 170, 12, 5, DIM)
-    roundRect(ctx, x0 + 28, cardTop + 112, 170, 30, 15, "#282a2c")
-    for (let i = 0; i < 2; i++) {
-      roundRect(ctx, x0 + 28 + i * 348, cardTop + 160, 332, 190, 14, "#282a2c")
-      roundRect(ctx, x0 + 28 + i * 348, cardTop + 192, 332, 158, 0, "rgba(255,255,255,0.12)")
-    }
-  })
-}
 
-// The certificates app on the TV, before its pictures arrive.
-function tvTexture(aspect) {
-  const h = Math.round(SITE_W / aspect)
-  return canvasTexture(SITE_W, h, (ctx, w) => {
-    ctx.fillStyle = BG
-    ctx.fillRect(0, 0, w, h)
-    glow(ctx, w * 0.52, h * 0.8, w * 0.42, h * 0.5)
-    logoTile(ctx, 32, 16, 32)
-    roundRect(ctx, 76, 25, 116, 15, 6, TEXT)
-    roundRect(ctx, 204, 22, 1, 20, 0, "rgba(255,255,255,0.15)")
-    roundRect(ctx, 218, 26, 84, 13, 6, DIM)
-    ;[[210, "rgba(255,255,255,0.06)"], [120, "rgba(255,255,255,0.06)"], [86, "#0056d2"]].reduce((x, [pw, c]) => {
-      roundRect(ctx, x - pw, 15, pw, 34, 17, c)
-      return x - pw - 8
-    }, w - 32)
-    // the certificate on show
-    const ih = 372
-    const iw = Math.round(ih * 1.293)
-    const iy = 72
-    roundRect(ctx, 32, iy, iw, ih, 16, "#f6f5f2")
-    roundRect(ctx, 32 + iw * 0.66, iy, iw * 0.2, ih * 0.78, 0, "#e2e5ea")
-    roundRect(ctx, 64, iy + 48, 150, 26, 4, "#d9dbe0")
-    roundRect(ctx, 64, iy + 140, 200, 20, 6, "#cfd2d8")
-    roundRect(ctx, 64, iy + 190, 240, 14, 6, "#dcdfe4")
-    roundRect(ctx, 64, iy + 300, 120, 10, 5, "#dcdfe4")
-    const tx = 32 + iw + 40
-    roundRect(ctx, tx, iy + 92, 210, 30, 15, "rgba(168,199,250,0.14)")
-    roundRect(ctx, tx, iy + 140, 520, 30, 10, "rgba(255,255,255,0.62)")
-    roundRect(ctx, tx, iy + 178, 380, 30, 10, "rgba(255,255,255,0.62)")
-    roundRect(ctx, tx, iy + 224, 230, 16, 6, "rgba(168,199,250,0.55)")
-    for (let i = 0; i < 2; i++) {
-      roundRect(ctx, tx + i * 150, iy + 262, 70, 10, 5, DIM)
-      roundRect(ctx, tx + i * 150, iy + 280, 110, 14, 6, TEXT)
-    }
-    roundRect(ctx, tx, iy + 324, 206, 40, 20, "#004a77")
-    // the programmes and their certificates
-    const py = iy + ih + 20
-    ;[230, 222, 255, 290].reduce((x, pw, i) => {
-      roundRect(ctx, x, py, pw, 40, 20, i === 0 ? "#a8c7fa" : "rgba(255,255,255,0.06)")
-      return x + pw + 8
-    }, 32)
-    for (let i = 0; i < 6; i++) roundRect(ctx, 84 + i * 176, py + 64, 164, 127, 12, i === 0 ? "#f6f5f2" : "rgba(246,245,242,0.55)")
+    // the header's Download CV
+    roundRect(ctx, w - 16 - 152, 12, 152, 40, 20, "#004a77")
+
+    // the conversation, cut off where the message box starts
+    const x0 = side + (main - 768) / 2 + 16
+    const bottom = h - 104
+    ctx.save()
+    ctx.beginPath()
+    ctx.rect(side, 64, main, bottom - 64)
+    ctx.clip()
+    const qw = QUESTION_W[topic] ?? 320
+    roundRect(ctx, x0 + 736 - qw, 80, qw, 56, 28, CARD)
+    roundRect(ctx, x0 + 736 - qw + 24, 101, qw - 48, 14, 6, "rgba(227,227,227,0.7)")
+    logoTile(ctx, x0, 170, 32)
+    roundRect(ctx, x0 + 48, 177, 440, 15, 6, "rgba(227,227,227,0.7)")
+    const cardX = x0 + 48
+    const cardW = 688
+    roundRect(ctx, cardX, 216, cardW, h, 24, CARD)
+    CARD_BODY[topic]?.(ctx, cardX + 28, 244, cardW - 56)
+    ctx.restore()
+
+    // the message box and the line under it
+    roundRect(ctx, x0, h - 100, 736, 60, 30, CARD)
+    roundRect(ctx, x0 + 24, h - 77, 110, 14, 6, DIM)
+    roundRect(ctx, x0 + 216, h - 24, 304, 10, 5, DIM)
   })
 }
 
@@ -437,7 +485,7 @@ export function ScreenPower({ focusId, screenView, sim }) {
       SCREENS.map((h) => {
         const tv = h.id.startsWith("tv")
         const { geometry, aspect } = glassGeometry(h.corners)
-        const page = tv ? tvTexture(aspect) : siteTexture(h.topic, aspect)
+        const page = chatTexture(h.topic, aspect)
         const standby = standbyTexture(h.topic, aspect)
         const material = new ShaderMaterial({
           uniforms: {

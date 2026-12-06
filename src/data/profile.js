@@ -36,11 +36,11 @@ export const profile = {
 //           the browser frame (the company's domain when left out)
 //   stats   headline numbers for a flat list
 //   groups  that carry a `metric` become tabs instead: `tab` is the short name on the tab, `title` heads the
-//           panel, and `icon` is one of product | ai | content | data | seo (see topic-responses.jsx)
+//           panel, and `icon` is one of product | design | seo | data | ai | content (see topic-responses.jsx)
 export const experiences = [
   {
     period: "SEP 2025 — PRESENT",
-    title: "Software Engineer (Full-Stack, Data & AI Automation)",
+    title: "Software Engineer",
     company: "Freshdi - Global B2B Marketplace",
     location: "Ho Chi Minh City, Vietnam",
     link: "https://freshdi.com/",
@@ -77,67 +77,68 @@ export const experiences = [
     groups: [
       {
         tab: "Core product",
-        title: "Core product features for suppliers and buyers",
+        title: "Core product UI for suppliers and buyers",
         icon: "product",
         metric: { value: "12x", label: "New users" },
-        heading: "Built core product features end to end for suppliers and buyers, driving 12x growth in new users:",
+        heading:
+          "Built core product UI end to end for suppliers and buyers (React 19, Next.js 16, TypeScript), driving 12x growth in new users:",
         bullets: [
           "Sign-up, account verification and business-document verification flows, plus quick posting of quotation requests and products.",
-          "Chat for inquiries and quotations, business trust scores, membership plans and payments.",
-          "A supplier overview page with Free and Paid versions, showing store performance, to-do actions and buyers waiting for a reply, tuned for phones.",
-          "Integrated legal consent into dozens of screens, a Google Analytics 4 event system with UTM tagging to measure the sign-up and upgrade funnel, and a trilingual UI (English, Vietnamese, Chinese) with auto-translation scripts.",
+          "Built the real-time layer on socket.io (WebSocket): a typed notification registry, a socket that opens only while a feature is waiting, resync on reconnect with polling fallback, and a dev panel. First use: live review status of business documents, with unit tests.",
+          "Real-time chat for inquiries and quotations (Twilio Conversations SDK), business trust scores, membership plans and payments.",
+          "A supplier overview page with Free and Paid versions (store performance, to-do actions, buyers waiting for a reply), tuned for phones and covered by Vitest component tests for locked content and links.",
+          "Built the dashboard and analytics charts: an ApexCharts wrapper (line, donut, bar, funnel) that lazy-loads the 576 KB library, a D3 force and circle-pack bubble chart, a world map (react-simple-maps), price-history analysis, and a custom SVG impression chart with wheel zoom, drag, hover readout and a touch scrubber.",
+          "Trilingual UI (English, Vietnamese, Chinese) with next-intl and auto-translation scripts; a GA4 event system with UTM tagging for the sign-up and upgrade funnel; legal consent on dozens of screens.",
         ],
       },
       {
-        tab: "AI features",
-        title: "AI-first workflow, agents and MCP servers",
-        icon: "ai",
-        metric: { value: "17", label: "MCP tools" },
-        heading: "Worked AI-first every day and built AI-powered product features:",
+        tab: "Design system",
+        title: "Design system and the quality gate around it",
+        icon: "design",
+        metric: { value: "300+", label: "Vitest test files" },
+        heading: "Worked in and contributed to the design system, with a quality gate around it:",
         bullets: [
-          "Used Claude across prototyping, debugging and shipping: wrote 8 internal AI guides so AI generates code that follows team standards, and used Claude Design to mock up demo UIs so BAs could settle ideas quickly.",
-          "AI agents that auto-reply to buyers in chat (quotations, supplier questions, follow-ups) and review suppliers, plus 2 MCP servers (public and internal, 17 tools) that let AI assistants work with product, quotation and market data, with role-based access and audit logging.",
-          "A Claude-driven agent controls a browser to crawl LinkedIn groups, request to join, connect and message matching suppliers, with a rule-based and LLM guardrail layer.",
-          "Used an LLM to grade quotation requests and product listings into 4 quality tiers, passing only the top tier into automated posting.",
-        ],
-      },
-      {
-        tab: "Content",
-        title: "Automated blog, social and image content for Marketing",
-        icon: "content",
-        metric: { value: "5x", label: "Marketing productivity" },
-        heading: "Automated content creation, boosting Marketing productivity 5x:",
-        bullets: [
-          "Built a blog pipeline on SEO templates: an LLM writes and paraphrases articles, adds images and real supplier, quotation and market data, and posts to WordPress on a schedule.",
-          "Built a social pipeline that turns quotation requests, products and market figures into posts, de-duplicated by hash with a per-category cooldown, scheduled through a social-posting tool, each post going out only once.",
-          "Generated images with the Flux model, with prompts written by AI per category, plus background removal and infographic thumbnails.",
-        ],
-      },
-      {
-        tab: "Data",
-        title: "Data pipelines and lead collection (FFrape) for Sales",
-        icon: "data",
-        metric: { value: "3x", label: "Sales team speed" },
-        heading: "Built data pipelines and automated customer data collection (FFrape), making the Sales team 3x faster:",
-        bullets: [
-          "Scraped many B2B marketplaces (IndiaMart, Made-in-China…) using multiprocessing, rotating proxies and automatic captcha solving; used crawl4ai and Gemini to extract contact details.",
-          "Cleaned, de-duplicated (MinHash/LSH) and auto-categorized data by product category and customs code, so Sales receives ready-to-use leads instead of entering data by hand.",
+          "Built UI on Freshdi's design system: shared text, stack and box components, CSS Modules with CSS custom properties for runtime values, and written UI conventions (action hierarchy, page layouts, UX copy) so buyer and supplier screens stay consistent.",
+          "Shipped inside a quality gate of pre-commit hooks (Biome, type check), 300+ Vitest test files and GitHub Actions CI.",
+          "Mocked up demo UIs with Claude Design for BAs and stakeholders; wrote 8 internal AI guides so AI code follows team standards.",
         ],
       },
       {
         tab: "SEO & speed",
-        title: "Technical SEO and page speed",
+        title: "Core Web Vitals and technical SEO",
         icon: "seo",
         metric: { value: "2x", label: "SEO results" },
-        heading: "Improved technical SEO and page speed, doubling SEO results (2x):",
+        heading: "Improved Core Web Vitals and technical SEO, doubling SEO results (2x):",
         bullets: [
-          "Separated public data (what Google reads) from per-user data and generated structured data (JSON-LD), meta tags and sitemaps on the server; built a Redis cache for self-refreshing static pages (ISR) on a self-hosted multi-process server (PM2).",
-          "Built the Blog and Events website with Astro 5: structured data, RSS, sitemap, title-based URLs with canonicals and redirects, on-site search, and lead-capture banners with UTM tagging to bring readers into the product.",
-          "Built 15 tools to measure speed (TBT, CLS, LCP, INP), A/B compared builds, removed about 98 KB of unnecessary JavaScript from every page, and added an automated check that blocks changes that bloat it.",
+          "Built 15 tools to measure speed (TBT, CLS, LCP, INP), A/B compared builds, removed about 98 KB of unnecessary JavaScript from every page, and added an automated per-route JavaScript budget check that blocks changes that bloat it.",
+          "Separated public data (what Google reads) from per-user data; generated JSON-LD, meta tags and sitemaps on the server; built a Redis cache for self-refreshing static pages (ISR) on a self-hosted PM2 server.",
+          "Built the Blog and Events site with Astro 5: structured data, RSS, sitemap, canonicals, on-site search and lead-capture banners.",
+        ],
+      },
+      {
+        tab: "Automation",
+        title: "Content and data automation for Marketing and Sales",
+        icon: "data",
+        metric: { value: "5x · 3x", label: "Marketing output · Sales speed" },
+        heading: "Automated content and data work, boosting Marketing productivity 5x and making Sales 3x faster:",
+        bullets: [
+          "Built LLM-driven blog and social pipelines and B2B marketplace scraping pipelines (multiprocessing, rotating proxies, crawl4ai, Gemini) that de-duplicate and categorize data into ready-to-use content and leads.",
         ],
       },
     ],
-    technologies: ["Next.js", "React", "Node.js", "Python", "Astro", "Redis", "Claude", "Gemini", "MCP", "Google Analytics"],
+    technologies: [
+      "React 19",
+      "Next.js 16",
+      "TypeScript",
+      "socket.io",
+      "D3",
+      "Vitest",
+      "GitHub Actions",
+      "Astro",
+      "Redis",
+      "Python",
+      "Gemini",
+    ],
   },
   {
     period: "SEP 2024 — SEP 2025",
@@ -166,17 +167,14 @@ export const experiences = [
     stats: [
       { value: "30%+", label: "Organic traffic in 3 months" },
       { value: "50%", label: "Workflow efficiency" },
-      { value: "20/wk", label: "AI-written articles" },
     ],
     description: [
-      "Built the company's website and REST API end-to-end with Next.js and Express + PostgreSQL, covering the project portfolio, pricing, news and contact forms.",
-      "Developed an AI-powered cost estimator that combines a configurable pricing engine with an LLM (Gemini/Claude) to turn customers' free-text descriptions into estimates, then into sales leads.",
-      "Engineered an AI-driven content automation pipeline using Node.js and ChatGPT to research trends and generate SEO-optimized articles, scaling content output to an average of 20 new articles per week with minimal manual intervention.",
-      "Built a custom admin CMS with role-based access (rich-text editor, project galleries, lead pipeline with status, assignment and notes, analytics dashboard), improving cross-departmental workflow efficiency by 50%.",
-      "Implemented technical SEO with SSR/ISR, dynamic metadata, sitemap, JSON-LD structured data, llms.txt and automatic WebP image optimization, boosting organic traffic by 30%+ within 3 months.",
-      "Secured the system with JWT + refresh tokens in httpOnly cookies, rate limiting, Helmet and Joi validation, and added UTM tracking to show which campaigns bring in customers.",
+      "Built the company's website and REST API end to end with Next.js and Express + PostgreSQL (portfolio, pricing, news, contact forms).",
+      "Built a custom admin CMS with role-based access (rich-text editor, project galleries, lead pipeline, analytics dashboard), improving cross-departmental workflow efficiency by 50%.",
+      "Implemented technical SEO with SSR/ISR, dynamic metadata, sitemap, JSON-LD structured data and automatic WebP image optimization, boosting organic traffic by 30%+ within 3 months.",
+      "Developed an AI-powered cost estimator (pricing engine plus Gemini/Claude) that turns free-text descriptions into estimates and sales leads; secured the API with JWT refresh tokens in httpOnly cookies.",
     ],
-    technologies: ["Next.js", "Node.js", "Express", "PostgreSQL", "JWT", "Gemini", "Claude", "ChatGPT", "Cloudinary"],
+    technologies: ["Next.js", "Node.js", "Express", "PostgreSQL", "JWT", "Gemini", "Claude", "Cloudinary"],
   },
   {
     period: "DEC 2023 — APR 2024",
@@ -184,10 +182,8 @@ export const experiences = [
     company: "FPT Software",
     location: "Ho Chi Minh City, Vietnam",
     description: [
-      "Developed a fresher and intern management system for FPT Software used by over 100 users, leveraging ReactJS, Redux, Firebase, and React Hooks.",
-      "Clarified business requirements in project, contributing to refined feature implementation.",
-      "Ensured cross-browser compatibility for the system across browsers and platforms, enhancing accessibility.",
-      "Increased system efficiency by 10% by optimizing code, rerendering interfaces properly, and avoiding redundant API calls.",
+      "Developed a fresher and intern management system for FPT Software used by over 100 users (ReactJS, Redux, Firebase).",
+      "Increased system efficiency by 10% by optimizing code, re-rendering interfaces properly and avoiding redundant API calls.",
       "Contributed to designing and refining user interface components based on feedback and project needs.",
     ],
     technologies: ["ReactJS", "Redux", "Firebase"],
@@ -196,15 +192,65 @@ export const experiences = [
 
 export const experienceGroups = (experience) => experience.groups ?? [{ bullets: experience.description }]
 
+// The highlight projects, in the CV's order.
+//   kind          the label over the title ("Personal project", "Capstone project")
+//   summary       the lead-in line, then `bullets`
+//   technologies  rows by area, any of: frontend | graphics | mobile | backend | database | others (empty ones
+//                 are left out)
+//   link          optional; a GitHub link gives "View on GitHub", any other "Visit <host>"
+//   images        screenshots; `isMobile` lays them out as phone screens
+//   capstone      the university capstone (the 3D office's education book shows it)
 export const projects = [
   {
+    title: "3D Portfolio",
+    subtitle: "This portfolio as an office you walk round: cv-mtp.vercel.app/house",
+    kind: "Personal project",
+    summary:
+      "A walkable 3D portfolio set in one baked-lit office: visitors move a mochi character around and open each CV section from the monitors, a book, a TV and a shelf:",
+    bullets: [
+      "Lighting is baked in Blender (headless Python build and bake pipeline) and blended at runtime in a custom GLSL shader: day and night bakes plus four RGB lamp lightmaps, driven by a Lighting panel (time of day, lamp colour and strength) with no real-time lights.",
+      "Draco-compressed glTF loaded with drei; the 3D scene is code-split with next/dynamic, and lighting sliders update through refs so the scene never re-renders.",
+      "Click-to-walk with A* pathfinding, WASD and arrow keys with wall sliding, and a camera that flies in to face each screen square-on so the page shown on it stays crisp.",
+    ],
+    technologies: {
+      graphics: ["Three.js", "React Three Fiber", "drei", "GLSL"],
+      frontend: ["Next.js", "React"],
+      others: ["Blender (Python)", "Draco glTF"],
+    },
+    link: "https://cv-mtp.vercel.app/house",
+    images: [
+      "/projects/3d-portfolio/room.webp",
+      "/projects/3d-portfolio/night.webp",
+      "/projects/3d-portfolio/first-person.webp",
+      "/projects/3d-portfolio/book.webp",
+    ],
+  },
+  {
+    title: "Run Story",
+    subtitle: "Journey videos and posters from GPX files, made on the phone",
+    kind: "Personal project",
+    summary:
+      "A mobile app that turns GPX files into journey videos, achievement posters and photo-tagged tracking videos, fully on the phone:",
+    bullets: [
+      "Draws the map itself from PMTiles vector tiles (Protomaps basemaps, Mapbox Vector Tile decoding) on a React Native Skia canvas, with chunk and path caches for smooth camera follow and video export.",
+      "Own design system (Fresh Trail: theme, text, button and layout components) and a pnpm monorepo with a pure-TypeScript core package (GPX parsing, geometry, timeline) covered by 28 Vitest test files.",
+    ],
+    technologies: {
+      mobile: ["React Native", "Expo", "Skia"],
+      others: ["TypeScript", "PMTiles", "pnpm monorepo", "Vitest"],
+    },
+    images: [],
+    isMobile: true,
+  },
+  {
     title: "FUC — Capstone Management System",
-    subtitle: "Capstone management system for FPT university teachers and students",
+    subtitle: "Capstone management system for FPT University teachers and students",
+    kind: "Capstone project",
     role: "Frontend Developer",
-    description: [
-      "A real-time system that helps supervisors and students manage capstone projects efficiently:",
-      "Supervisors can create/approve topics, manage groups, and review results, while students can form groups, select topics, and manage tasks.",
-      "The system also handles defense scheduling and sends automated notifications/emails.",
+    summary: "A real-time system that helps supervisors and students manage capstone projects:",
+    bullets: [
+      "Supervisors create and approve topics, manage groups and review results; students form groups, pick topics and manage tasks.",
+      "Defense scheduling with automated notifications and emails.",
     ],
     technologies: {
       frontend: ["Next.js", "TypeScript", "React Hook Form", "ShadcnUI"],
@@ -219,30 +265,7 @@ export const projects = [
       "/projects/fuc/supervisor-group-info.webp",
       "/projects/fuc/student-my-group.webp",
     ],
-    featured: true,
-  },
-  {
-    title: "TMG — Task Management Group",
-    subtitle: "Organize group tasks, stay productive and manage your group daily tasks efficiently",
-    role: "Fullstack Developer",
-    description: [
-      "Organize group tasks, stay productive and manage your group daily tasks efficiently with intuitive platform:",
-      "The system allows team members to manage members, assign tasks, update and manage progress, and calculate team performance statistics.",
-      "Export files based on statistics on the system.",
-    ],
-    technologies: {
-      frontend: ["ReactJS", "React Hook Form", "ShadcnUI"],
-      backend: ["NodeJS", "Express"],
-      database: ["MongoDB"],
-      others: ["Firebase", "XLSX"],
-    },
-    link: "https://github.com/mtphuc253/Manage_Task_Groups_Fullstack.git",
-    images: [
-      "/projects/tmg/login.webp",
-      "/projects/tmg/admin-dashboard.webp",
-      "/projects/tmg/manage-task.webp",
-      "/projects/tmg/manage-user.webp",
-    ],
+    capstone: true,
   },
 ]
 
@@ -289,11 +312,3 @@ export const education = {
     "Capstone Project Considered by University for Practical Use",
   ],
 }
-
-// `link` is the certificate URL; leave it null until you have one to show.
-export const certificates = [
-  { title: "Initiating and Planning Projects", provider: "Coursera", link: null },
-  { title: "Project Management Project", provider: "Coursera", link: null },
-  { title: "Managing Project Risks and Changes", provider: "Coursera", link: null },
-  { title: "UX Research at Scale: Surveys, Analytics, Online Testing", provider: "Coursera", link: null },
-]
