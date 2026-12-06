@@ -71,7 +71,8 @@
   color: var(--cv-faint);
 }
 
-.cv-paper .cv-rich a {
+.cv-paper .cv-rich a,
+.cv-paper .cv-link {
   text-decoration: underline;
   text-underline-offset: 0.15em;
 }
@@ -173,6 +174,26 @@
 }
 
 .cv-editor .ProseMirror a {
+  color: var(--brand-ink);
+  text-decoration: underline;
+  cursor: text;
+}
+
+/* One-line editor with links (titles, periods, skills...): sized like the other inputs, wraps when long. */
+.cv-inline .ProseMirror {
+  min-height: calc(var(--rows, 1) * 1.5em + 0.85rem);
+  padding: 0.4rem 0.75rem;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  outline: none;
+  overflow-wrap: anywhere;
+}
+
+.cv-inline .ProseMirror p {
+  margin: 0;
+}
+
+.cv-inline .ProseMirror a {
   color: var(--brand-ink);
   text-decoration: underline;
   cursor: text;

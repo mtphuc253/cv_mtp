@@ -3,6 +3,7 @@
 import { createContext, Fragment, useContext, useEffect, useMemo } from "react"
 import { Link2, Mail, MapPin, Phone } from "lucide-react"
 import { fontStack, googleFamily, loadGoogleFont } from "@/lib/cv-fonts"
+import { parseInline, splitInline } from "@/lib/cv-inline"
 import { isRichEmpty, sanitizeRich } from "@/lib/cv-rich"
 import { stripProtocol, toHref } from "@/lib/cv-url"
 import { cn } from "@/lib/utils"
@@ -45,11 +46,8 @@ const BLACK_INK = { "--cv-text": "#000", "--cv-strong": "#000", "--cv-soft": "#0
 const BULLETS = { disc: "disc", square: "square", dash: '"–  "', arrow: '"›  "' }
 const PHOTO_SHAPE = { circle: "rounded-full", rounded: "rounded-[0.9em]", square: "rounded-none" }
 
-const tags = (text) =>
-  text
-    .split(/[,;\n]/)
-    .map((tag) => tag.trim())
-    .filter(Boolean)
+// Skills as separate tags: split on commas, semicolons and line breaks, but not inside a link.
+const tags = (text) => splitInline(text, /[,;\n]/)
 
 const notBlank = (item) =>
   Object.entries(item).some(([key, value]) => key !== "id" && (key === "description" ? !isRichEmpty(value) : String(value).trim()))
@@ -76,7 +74,7 @@ function joinDot(...parts) {
 
 // Company names are always black and italic, in every template, in the weight of the job title.
 function Company({ name }) {
-  return <span className={cn("italic", ENTRY_TITLE_WEIGHT, T.strong)}>{name}</span>
+  return <span className={cn("italic", ENTRY_TITLE_WEIGHT, T.strong)}>{rich(name)}</span>
 }
 
 // "09/2025 – Present | Ho Chi Minh City": a literal bar between short details, empty ones skipped.
@@ -105,6 +103,25 @@ function Anchor({ href, colored, children }) {
     </a>
   )
 }
+
+// A one-line field (title, organization, period, skills...): plain text, with the links the user put
+// in it (see lib/cv-inline.js). Links keep the text colour and are underlined, like in descriptions.
+function Inline({ text }) {
+  const { links } = useCv()
+  const parts = useMemo(() => parseInline(text), [text])
+  return parts.map((part, index) =>
+    part.href && links ? (
+      <a key={index} href={part.href} target="_blank" rel="noopener noreferrer" className="cv-link">
+        {part.text}
+      </a>
+    ) : (
+      <Fragment key={index}>{part.text}</Fragment>
+    ),
+  )
+}
+
+// A string field as content, nothing for an empty one; anything that is already content passes through.
+const rich = (value) => (typeof value === "string" ? (value.trim() ? <Inline text={value} /> : null) : value)
 
 function Photo({ basics, className, ring }) {
   const { design } = useCv()
@@ -258,7 +275,7 @@ function Entry({ title, subtitle, period, inline, description, stacked }) {
   const caps = design.entryUppercase && "uppercase"
   // Job title and company name share one size: a set number of pixels bigger than the text.
   const size = design.entryBoost > 0 ? { fontSize: `calc(1em + ${design.entryBoost}px)` } : undefined
-  const periodLine = period && <p className={cn("whitespace-nowrap text-[0.95em]", T.muted)}>{period}</p>
+  const periodLine = period && <p className={cn("whitespace-nowrap text-[0.95em]", T.muted)}>{rich(period)}</p>
   return (
     <div
       className={cn(timeline && "relative ml-[0.3em] border-l pb-[var(--cv-entry-gap)] pl-[1em] last:pb-0")}
@@ -276,21 +293,21 @@ function Entry({ title, subtitle, period, inline, description, stacked }) {
         {oneLine ? (
           <div className="flex items-baseline justify-between gap-[1em]">
             <h3 className={cn("min-w-0 font-bold leading-[1.25]", !size && "text-[1.2em]", caps, T.strong)} style={size}>
-              {inline.company ? <span className="italic">{inline.bold}</span> : inline.bold}
+              {inline.company ? <span className="italic">{rich(inline.bold)}</span> : rich(inline.bold)}
               {inline.italic && (
                 <>
-                  , <span className="font-normal normal-case italic">{inline.italic}</span>
+                  , <span className="font-normal normal-case italic">{rich(inline.italic)}</span>
                 </>
               )}
             </h3>
-            {inline.side && <p className={cn("shrink-0 whitespace-nowrap", T.muted)}>{inline.side}</p>}
+            {inline.side && <p className={cn("shrink-0 whitespace-nowrap", T.muted)}>{rich(inline.side)}</p>}
           </div>
         ) : (
           <>
             <div className="flex items-baseline justify-between gap-[1em]">
               {title && (
                 <h3 className={cn("min-w-0 leading-[1.25]", ENTRY_TITLE_WEIGHT, !size && "text-[1.25em]", caps, T.strong)} style={size}>
-                  {title}
+                  {rich(title)}
                 </h3>
               )}
               {!stacked && periodLine}
@@ -325,9 +342,9 @@ function SkillRows({ rows, stacked }) {
     return (
       <Columns count={rows.length}>
         {rows.map((row) => (
-          <div key={row.id} className="min-w-0">
-            {row.title && <p className={cn("font-bold", T.strong)}>{row.title}</p>}
-            <p>{row.items}</p>
+          <div key={row.id} className="min-w-0 break-inside-avoid">
+            {row.title && <p className={cn("font-bold", T.strong)}>{rich(row.title)}</p>}
+            <p>{rich(row.items)}</p>
           </div>
         ))}
       </Columns>
@@ -347,11 +364,11 @@ function SkillRows({ rows, stacked }) {
       <div className="space-y-[0.5em]">
         {rows.map((row) => (
           <div key={row.id}>
-            {row.title && <p className={cn("font-semibold", T.strong)}>{row.title}</p>}
+            {row.title && <p className={cn("font-semibold", T.strong)}>{rich(row.title)}</p>}
             <ul className="mt-[0.2em] flex flex-wrap gap-[0.35em]">
               {tags(row.items).map((tag, index) => (
                 <li key={index} className="rounded-full px-[0.7em] py-[0.08em] text-[0.95em]" style={tagStyle}>
-                  {tag}
+                  {rich(tag)}
                 </li>
               ))}
             </ul>
@@ -365,8 +382,8 @@ function SkillRows({ rows, stacked }) {
     <div className="space-y-[0.3em]">
       {rows.map((row) => (
         <p key={row.id}>
-          {row.title && <span className={cn("font-semibold", T.strong)}>{row.title}: </span>}
-          {row.items}
+          {row.title && <span className={cn("font-semibold", T.strong)}>{rich(row.title)}: </span>}
+          {rich(row.items)}
         </p>
       ))}
     </div>
@@ -382,7 +399,7 @@ const BODIES = {
       <Entry
         key={item.id}
         title={item.title}
-        subtitle={joinDot(item.company && <Company name={item.company} />, item.location)}
+        subtitle={joinDot(item.company && <Company name={item.company} />, rich(item.location))}
         period={item.period}
         inline={{ bold: item.company || item.title, company: Boolean(item.company), italic: item.company ? item.title : "", side: bar(item.period, item.location) }}
         description={item.description}
@@ -395,7 +412,7 @@ const BODIES = {
       <Entry
         key={item.id}
         title={item.name}
-        subtitle={joinDot(item.role, item.link && <Anchor href={toHref(item.link)}>{stripProtocol(item.link)}</Anchor>)}
+        subtitle={joinDot(rich(item.role), item.link && <Anchor href={toHref(item.link)}>{stripProtocol(item.link)}</Anchor>)}
         inline={{ bold: item.name, italic: item.role, side: item.link && <Anchor href={toHref(item.link)}>{stripProtocol(item.link)}</Anchor> }}
         description={item.description}
         stacked={stacked}
@@ -407,7 +424,7 @@ const BODIES = {
       <Entry
         key={item.id}
         title={item.degree}
-        subtitle={joinDot(item.school, item.location)}
+        subtitle={joinDot(rich(item.school), rich(item.location))}
         period={item.period}
         inline={{ bold: item.degree, italic: item.school, side: bar(item.period, item.location) }}
         description={item.description}
@@ -424,9 +441,9 @@ const BODIES = {
       return (
         <Columns count={items.length}>
           {items.map((item) => (
-            <div key={item.id} className="min-w-0">
-              <p className={cn("font-bold", T.strong)}>{item.title}</p>
-              {item.detail && <p>{item.detail}</p>}
+            <div key={item.id} className="min-w-0 break-inside-avoid">
+              <p className={cn("font-bold", T.strong)}>{rich(item.title)}</p>
+              {item.detail && <p>{rich(item.detail)}</p>}
             </div>
           ))}
         </Columns>
@@ -436,11 +453,11 @@ const BODIES = {
       <ul className="space-y-[0.2em] pl-[1.4em] marker:text-[color:var(--cv-faint)]" style={{ listStyleType: "disc" }}>
         {items.map((item) => (
           <li key={item.id}>
-            {item.title}
+            {rich(item.title)}
             {/* The detail moves to the next line as a whole instead of being split ("Amazon Web / Services"). */}
             {item.detail && (
               <>
-                <span className={cn("whitespace-nowrap", T.muted)}> —</span> <span className={cn("inline-block", T.muted)}>{item.detail}</span>
+                <span className={cn("whitespace-nowrap", T.muted)}> —</span> <span className={cn("inline-block", T.muted)}>{rich(item.detail)}</span>
               </>
             )}
           </li>

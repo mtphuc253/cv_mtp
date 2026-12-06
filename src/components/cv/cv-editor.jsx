@@ -4,11 +4,12 @@ import { useRef, useState } from "react"
 import { ArrowDown, ArrowUp, ChevronDown, Download, FileUp, FolderOpen, ImagePlus, Plus, Trash2, X } from "lucide-react"
 import { Field, IconButton, Panel, Segmented } from "@/components/cv/cv-controls"
 import { AddSection, CvDesignPanels } from "@/components/cv/cv-design-panel"
+import { CvInlineEditor } from "@/components/cv/cv-inline-editor"
 import { CvRichEditor } from "@/components/cv/cv-rich-editor"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import { Textarea } from "@/components/ui/textarea"
 import { withSection, withoutSection } from "@/lib/cv-data"
+import { inlineText } from "@/lib/cv-inline"
 import { isRichEmpty } from "@/lib/cv-rich"
 import { newItem, newSection } from "@/lib/cv-sections"
 import { cn } from "@/lib/utils"
@@ -32,11 +33,12 @@ const BASIC_FIELDS = [
 const TECH_HINT = "Bullets, bold and links. Put the technologies in the same text, e.g. a last line “Tech: React, Node.js”."
 
 // How each kind of section is edited. `label` is the collapsed row's title. A `rich` field is
-// the rich-text editor; `rows` is its minimum height in lines.
+// the rich-text editor; `rows` is its minimum height in lines. Every other field is one line of
+// text that can carry links (select words, press the link button); `plain` is a bare input.
 const KIND_EDITORS = {
   entries: {
     noun: "entry",
-    label: (item) => [item.title, item.company].filter(Boolean).join(" · "),
+    label: (item) => inlineText([item.title, item.company].filter(Boolean).join(" · ")),
     fields: [
       { key: "title", label: "Title" },
       { key: "company", label: "Organization" },
@@ -47,17 +49,17 @@ const KIND_EDITORS = {
   },
   projects: {
     noun: "project",
-    label: (item) => item.name,
+    label: (item) => inlineText(item.name),
     fields: [
       { key: "name", label: "Project name", full: true },
       { key: "role", label: "Your role" },
-      { key: "link", label: "Link", placeholder: "github.com/you/project" },
+      { key: "link", label: "Link", placeholder: "github.com/you/project", type: "plain" },
       { key: "description", label: "Description", type: "rich", rows: 6, hint: TECH_HINT, full: true },
     ],
   },
   education: {
     noun: "school",
-    label: (item) => [item.degree, item.school].filter(Boolean).join(" · "),
+    label: (item) => inlineText([item.degree, item.school].filter(Boolean).join(" · ")),
     fields: [
       { key: "degree", label: "Degree", full: true },
       { key: "school", label: "School" },
@@ -68,15 +70,15 @@ const KIND_EDITORS = {
   },
   skills: {
     noun: "row",
-    label: (item) => item.title || item.items,
+    label: (item) => inlineText(item.title || item.items),
     fields: [
       { key: "title", label: "Label", placeholder: "Front-end", full: true },
-      { key: "items", label: "Details", type: "textarea", rows: 2, hint: "Comma separated, or a short phrase (e.g. Fluent).", full: true },
+      { key: "items", label: "Details", rows: 2, hint: "Comma separated, or a short phrase (e.g. Fluent).", full: true },
     ],
   },
   list: {
     noun: "item",
-    label: (item) => item.title,
+    label: (item) => inlineText(item.title),
     fields: [
       { key: "title", label: "Title", full: true },
       { key: "detail", label: "Details", placeholder: "Issuer, year", full: true },
@@ -100,25 +102,23 @@ async function toSquareDataUrl(file) {
 }
 
 function ItemFields({ config, item, onChange }) {
+  const set = (field) => (value) => onChange(item.id, field.key, value)
   return (
     <div className="grid grid-cols-2 gap-3 border-t px-3 pb-3 pt-3">
-      {config.fields.map((field) => (
-        <Field
-          key={field.key}
-          as={field.type === "rich" ? "div" : "label"}
-          label={field.label}
-          hint={field.hint}
-          className={field.full ? "col-span-2" : undefined}
-        >
-          {field.type === "rich" ? (
-            <CvRichEditor label={field.label} rows={field.rows} value={item[field.key]} onChange={(html) => onChange(item.id, field.key, html)} />
-          ) : field.type === "textarea" ? (
-            <Textarea rows={field.rows} value={item[field.key]} onChange={(event) => onChange(item.id, field.key, event.target.value)} />
-          ) : (
-            <Input value={item[field.key]} placeholder={field.placeholder} onChange={(event) => onChange(item.id, field.key, event.target.value)} />
-          )}
-        </Field>
-      ))}
+      {config.fields.map((field) => {
+        const plain = field.type === "plain"
+        return (
+          <Field key={field.key} as={plain ? "label" : "div"} label={field.label} hint={field.hint} className={field.full ? "col-span-2" : undefined}>
+            {field.type === "rich" ? (
+              <CvRichEditor label={field.label} rows={field.rows} value={item[field.key]} onChange={set(field)} />
+            ) : plain ? (
+              <Input value={item[field.key]} placeholder={field.placeholder} onChange={(event) => set(field)(event.target.value)} />
+            ) : (
+              <CvInlineEditor label={field.label} rows={field.rows} placeholder={field.placeholder} value={item[field.key]} onChange={set(field)} />
+            )}
+          </Field>
+        )
+      })}
     </div>
   )
 }
