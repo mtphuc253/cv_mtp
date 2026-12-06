@@ -32,7 +32,7 @@ const BRAND_ICONS = {
   "claude.svg": ["Claude", "Claude API"],
   "claude-code.svg": ["Claude Code"],
   "mcp.svg": ["MCP", "MCP servers"],
-  "sentence-transformers.png": ["Sentence Transformer AI"],
+  "sentence-transformers.png": ["Sentence Transformer AI", "Sentence Transformers"],
 }
 
 // Skills that are practices rather than products have no logo; they get a plain icon instead.
@@ -72,4 +72,13 @@ export function TechChip({ children: name }) {
       {name}
     </span>
   )
+}
+
+// Just the logo (or the plain icon) for a skill, sized by `className`; null when it has neither.
+export function TechIcon({ name, className = "size-6", iconClassName = "text-[#a8c7fa]" }) {
+  const file = BRAND_BY_NAME.get(normalize(name))
+  const GenericIcon = GENERIC_BY_NAME.get(normalize(name))
+  if (file) return <Image src={`/tech/${file}`} alt="" width={48} height={48} unoptimized className={`shrink-0 object-contain ${className}`} />
+  if (GenericIcon) return <GenericIcon className={`shrink-0 ${className} ${iconClassName}`} />
+  return null
 }

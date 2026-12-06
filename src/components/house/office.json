@@ -1,0 +1,2632 @@
+{
+ "exposure": 1.6,
+ "lightmaps": {
+  "day": {
+   "file": "lm_day.jpg",
+   "scale": 9.04911
+  },
+  "night": {
+   "file": "lm_night.jpg",
+   "scale": 0.02007
+  },
+  "lamps": [
+   {
+    "file": "lm_lamp0.jpg",
+    "scale": 51.35687
+   },
+   {
+    "file": "lm_lamp1.jpg",
+    "scale": 2.79608
+   },
+   {
+    "file": "lm_lamp2.jpg",
+    "scale": 1.33716
+   },
+   {
+    "file": "lm_lamp3.jpg",
+    "scale": 2.05927
+   }
+  ]
+ },
+ "materials": {
+  "floor": {
+   "kind": "tex",
+   "mul": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "add": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "spec": 0.06,
+   "rough": 0.45,
+   "map": "tex/oak_wood_planks_diff_2k_2048.jpg"
+  },
+  "slab": {
+   "kind": "cap",
+   "color": [
+    0.62396,
+    0.57758,
+    0.49693
+   ],
+   "spec": 0.0,
+   "rough": 1.0
+  },
+  "wall": {
+   "kind": "tex",
+   "mul": [
+    0.89293,
+    0.93604,
+    0.864
+   ],
+   "add": [
+    0.44382,
+    0.41829,
+    0.36984
+   ],
+   "spec": 0.0,
+   "rough": 0.9,
+   "map": "tex/painted_plaster_wall_diff_2k_1024.jpg"
+  },
+  "cap": {
+   "kind": "cap",
+   "color": [
+    0.8388,
+    0.7991,
+    0.72306
+   ],
+   "spec": 0.0,
+   "rough": 1.0
+  },
+  "wall_ext": {
+   "kind": "cap",
+   "color": [
+    0.69387,
+    0.65141,
+    0.57112
+   ],
+   "spec": 0.0,
+   "rough": 1.0
+  },
+  "hanging_picture_frame_02_artwork": {
+   "kind": "asset",
+   "spec": 0.05,
+   "rough": 0.6,
+   "map": "tex/hanging_picture_frame_02_artwork_1024.jpg",
+   "mul": [
+    1,
+    1,
+    1
+   ],
+   "add": [
+    0,
+    0,
+    0
+   ]
+  },
+  "hanging_picture_frame_02": {
+   "kind": "asset",
+   "spec": 0.05,
+   "rough": 0.6,
+   "map": "tex/hanging_picture_frame_02_1024.jpg",
+   "mul": [
+    1,
+    1,
+    1
+   ],
+   "add": [
+    0,
+    0,
+    0
+   ]
+  },
+  "hanging_picture_frame_02_glass": {
+   "kind": "asset",
+   "spec": 0.05,
+   "rough": 0.6,
+   "map": "tex/hanging_picture_frame_02_glass_1024.png",
+   "mul": [
+    1,
+    1,
+    1
+   ],
+   "add": [
+    0,
+    0,
+    0
+   ],
+   "alphaTest": 0.5
+  },
+  "oak": {
+   "kind": "tex",
+   "mul": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "add": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "spec": 0.05,
+   "rough": 0.5,
+   "map": "tex/white_oak_veneer_diff_2k_1024.jpg"
+  },
+  "sill": {
+   "kind": "tex",
+   "mul": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "add": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "spec": 0.05,
+   "rough": 0.5,
+   "map": "tex/white_oak_veneer_diff_2k_1024.jpg"
+  },
+  "alu": {
+   "kind": "solid",
+   "color": [
+    0.39676,
+    0.40724,
+    0.41789
+   ],
+   "spec": 0.25,
+   "rough": 0.35
+  },
+  "fancy_picture_frame_01": {
+   "kind": "asset",
+   "spec": 0.05,
+   "rough": 0.6,
+   "map": "tex/fancy_picture_frame_01_1024.jpg",
+   "mul": [
+    1,
+    1,
+    1
+   ],
+   "add": [
+    0,
+    0,
+    0
+   ]
+  },
+  "fancy_picture_frame_01_canvas": {
+   "kind": "asset",
+   "spec": 0.05,
+   "rough": 0.6,
+   "map": "tex/fancy_picture_frame_01_canvas_1024.jpg",
+   "mul": [
+    1,
+    1,
+    1
+   ],
+   "add": [
+    0,
+    0,
+    0
+   ]
+  },
+  "hanging_picture_frame_01_glass": {
+   "kind": "asset",
+   "spec": 0.05,
+   "rough": 0.6,
+   "map": "tex/hanging_picture_frame_01_glass_1024.png",
+   "mul": [
+    1,
+    1,
+    1
+   ],
+   "add": [
+    0,
+    0,
+    0
+   ],
+   "alphaTest": 0.5
+  },
+  "hanging_picture_frame_01_artwork": {
+   "kind": "asset",
+   "spec": 0.05,
+   "rough": 0.6,
+   "map": "tex/hanging_picture_frame_01_artwork_1024.jpg",
+   "mul": [
+    1,
+    1,
+    1
+   ],
+   "add": [
+    0,
+    0,
+    0
+   ]
+  },
+  "hanging_picture_frame_01": {
+   "kind": "asset",
+   "spec": 0.05,
+   "rough": 0.6,
+   "map": "tex/hanging_picture_frame_01_1024.jpg",
+   "mul": [
+    1,
+    1,
+    1
+   ],
+   "add": [
+    0,
+    0,
+    0
+   ]
+  },
+  "shade_ceiling": {
+   "kind": "shade",
+   "color": [
+    0.86316,
+    0.76815,
+    0.60383
+   ],
+   "spec": 0.0,
+   "rough": 0.8,
+   "group": 2,
+   "emit": [
+    1.0,
+    0.69387,
+    0.39157
+   ]
+  },
+  "window_frame": {
+   "kind": "solid",
+   "color": [
+    0.01938,
+    0.02029,
+    0.02315
+   ],
+   "spec": 0.15,
+   "rough": 0.4
+  },
+  "rug_main": {
+   "kind": "tex",
+   "mul": [
+    2.35868,
+    2.18828,
+    1.82599
+   ],
+   "add": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "spec": 0.0,
+   "rough": 1.0,
+   "map": "tex/poly_wool_herringbone_diff_2k_1024.jpg"
+  },
+  "rug_round": {
+   "kind": "tex",
+   "mul": [
+    3.0178,
+    3.27492,
+    3.66054
+   ],
+   "add": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "spec": 0.0,
+   "rough": 1.0,
+   "map": "tex/knitted_fleece_diff_2k_1024.jpg"
+  },
+  "walnut": {
+   "kind": "tex",
+   "mul": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "add": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "spec": 0.07,
+   "rough": 0.42,
+   "map": "tex/walnut_veneer_diff_2k_2048.jpg"
+  },
+  "black_metal": {
+   "kind": "solid",
+   "color": [
+    0.01161,
+    0.01161,
+    0.01298
+   ],
+   "spec": 0.18,
+   "rough": 0.4
+  },
+  "mon_body": {
+   "kind": "solid",
+   "color": [
+    0.00802,
+    0.00802,
+    0.00913
+   ],
+   "spec": 0.12,
+   "rough": 0.45
+  },
+  "screen": {
+   "kind": "screen",
+   "color": [
+    0.00182,
+    0.00212,
+    0.00243
+   ],
+   "spec": 1.0,
+   "rough": 0.08
+  },
+  "mon_back": {
+   "kind": "solid",
+   "color": [
+    0.69387,
+    0.69387,
+    0.67244
+   ],
+   "spec": 0.08,
+   "rough": 0.5
+  },
+  "desk_felt": {
+   "kind": "tex",
+   "mul": [
+    0.46484,
+    0.61072,
+    1.00445
+   ],
+   "add": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "spec": 0.0,
+   "rough": 1.0,
+   "map": "tex/knitted_fleece_diff_2k_1024.jpg"
+  },
+  "ceramic_white": {
+   "kind": "solid",
+   "color": [
+    0.83077,
+    0.80695,
+    0.75294
+   ],
+   "spec": 0.12,
+   "rough": 0.3
+  },
+  "coffee": {
+   "kind": "solid",
+   "color": [
+    0.02315,
+    0.00857,
+    0.00368
+   ],
+   "spec": 0.3,
+   "rough": 0.15
+  },
+  "office_notepads": {
+   "kind": "asset",
+   "spec": 0.05,
+   "rough": 0.6,
+   "map": "tex/office_notepads_512.jpg",
+   "mul": [
+    1,
+    1,
+    1
+   ],
+   "add": [
+    0,
+    0,
+    0
+   ]
+  },
+  "cloth_about": {
+   "kind": "tex",
+   "mul": [
+    0.04341,
+    0.0678,
+    0.11773
+   ],
+   "add": [
+    0.00137,
+    0.00307,
+    0.00802
+   ],
+   "spec": 0.0,
+   "rough": 0.9,
+   "map": "tex/rough_linen_diff_2k_1024.jpg"
+  },
+  "pages": {
+   "kind": "tex",
+   "mul": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "add": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "spec": 0.0,
+   "rough": 0.9,
+   "map": "tex/pages_512.jpg"
+  },
+  "gold_foil": {
+   "kind": "solid",
+   "color": [
+    0.58408,
+    0.3564,
+    0.10224
+   ],
+   "spec": 0.35,
+   "rough": 0.35
+  },
+  "black_plastic": {
+   "kind": "solid",
+   "color": [
+    0.007,
+    0.007,
+    0.00802
+   ],
+   "spec": 0.12,
+   "rough": 0.45
+  },
+  "chair_fabric": {
+   "kind": "tex",
+   "mul": [
+    0.22886,
+    0.26081,
+    0.331
+   ],
+   "add": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "spec": 0.0,
+   "rough": 1.0,
+   "map": "tex/poly_wool_herringbone_diff_2k_1024.jpg"
+  },
+  "bin_mesh": {
+   "kind": "solid",
+   "color": [
+    0.02315,
+    0.02416,
+    0.02624
+   ],
+   "spec": 0.1,
+   "rough": 0.5
+  },
+  "drawer_cabinet": {
+   "kind": "asset",
+   "spec": 0.05,
+   "rough": 0.6,
+   "map": "tex/drawer_cabinet_1024.jpg",
+   "mul": [
+    1,
+    1,
+    1
+   ],
+   "add": [
+    0,
+    0,
+    0
+   ]
+  },
+  "walnut_dark": {
+   "kind": "tex",
+   "mul": [
+    0.2685,
+    0.2323,
+    0.23709
+   ],
+   "add": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "spec": 0.06,
+   "rough": 0.45,
+   "map": "tex/walnut_veneer_diff_2k_1024.jpg"
+  },
+  "cloth_contact": {
+   "kind": "tex",
+   "mul": [
+    1.02382,
+    0.31822,
+    0.02348
+   ],
+   "add": [
+    0.03231,
+    0.01441,
+    0.0016
+   ],
+   "spec": 0.0,
+   "rough": 0.9,
+   "map": "tex/rough_linen_diff_2k_1024.jpg"
+  },
+  "cloth_education": {
+   "kind": "tex",
+   "mul": [
+    0.05589,
+    0.14711,
+    0.06209
+   ],
+   "add": [
+    0.00176,
+    0.00666,
+    0.00423
+   ],
+   "spec": 0.0,
+   "rough": 0.9,
+   "map": "tex/rough_linen_diff_2k_1024.jpg"
+  },
+  "cloth_skills": {
+   "kind": "tex",
+   "mul": [
+    0.61662,
+    0.06032,
+    0.02348
+   ],
+   "add": [
+    0.01946,
+    0.00273,
+    0.0016
+   ],
+   "spec": 0.0,
+   "rough": 0.9,
+   "map": "tex/rough_linen_diff_2k_1024.jpg"
+  },
+  "modern_wooden_cabinet": {
+   "kind": "asset",
+   "spec": 0.05,
+   "rough": 0.6,
+   "map": "tex/modern_wooden_cabinet_1024.jpg",
+   "mul": [
+    1,
+    1,
+    1
+   ],
+   "add": [
+    0,
+    0,
+    0
+   ]
+  },
+  "ceramic_sand": {
+   "kind": "solid",
+   "color": [
+    0.58408,
+    0.4452,
+    0.29177
+   ],
+   "spec": 0.08,
+   "rough": 0.45
+  },
+  "mid_century_lounge_chair": {
+   "kind": "asset",
+   "spec": 0.05,
+   "rough": 0.6,
+   "map": "tex/mid_century_lounge_chair_1024.jpg",
+   "mul": [
+    1,
+    1,
+    1
+   ],
+   "add": [
+    0,
+    0,
+    0
+   ]
+  },
+  "side_table_01": {
+   "kind": "asset",
+   "spec": 0.05,
+   "rough": 0.6,
+   "map": "tex/side_table_01_1024.jpg",
+   "mul": [
+    1,
+    1,
+    1
+   ],
+   "add": [
+    0,
+    0,
+    0
+   ]
+  },
+  "brass": {
+   "kind": "solid",
+   "color": [
+    0.43415,
+    0.25415,
+    0.06125
+   ],
+   "spec": 0.3,
+   "rough": 0.3
+  },
+  "shade_floor": {
+   "kind": "shade",
+   "color": [
+    0.86316,
+    0.76815,
+    0.60383
+   ],
+   "spec": 0.0,
+   "rough": 0.8,
+   "group": 0,
+   "emit": [
+    1.0,
+    0.69387,
+    0.39157
+   ]
+  },
+  "keycap_grey": {
+   "kind": "solid",
+   "color": [
+    0.26636,
+    0.27468,
+    0.29177
+   ],
+   "spec": 0.05,
+   "rough": 0.55
+  },
+  "keycap": {
+   "kind": "solid",
+   "color": [
+    0.81485,
+    0.80695,
+    0.77582
+   ],
+   "spec": 0.05,
+   "rough": 0.55
+  },
+  "stationery_supplies": {
+   "kind": "asset",
+   "spec": 0.05,
+   "rough": 0.6,
+   "map": "tex/stationery_supplies_512.jpg",
+   "mul": [
+    1,
+    1,
+    1
+   ],
+   "add": [
+    0,
+    0,
+    0
+   ]
+  },
+  "stationery_supplies.001": {
+   "kind": "asset",
+   "spec": 0.05,
+   "rough": 0.6,
+   "map": "tex/stationery_supplies.001_512.jpg",
+   "mul": [
+    1,
+    1,
+    1
+   ],
+   "add": [
+    0,
+    0,
+    0
+   ]
+  },
+  "potted_plant_04": {
+   "kind": "asset",
+   "spec": 0.05,
+   "rough": 0.6,
+   "map": "tex/potted_plant_04_1024.jpg",
+   "mul": [
+    1,
+    1,
+    1
+   ],
+   "add": [
+    0,
+    0,
+    0
+   ]
+  },
+  "desk_lamp_arm_01": {
+   "kind": "asset",
+   "spec": 0.05,
+   "rough": 0.6,
+   "map": "tex/desk_lamp_arm_01_1024.jpg",
+   "mul": [
+    1,
+    1,
+    1
+   ],
+   "add": [
+    0,
+    0,
+    0
+   ]
+  },
+  "desk_lamp_arm_01_light": {
+   "kind": "asset",
+   "spec": 0.05,
+   "rough": 0.6,
+   "glow": {
+    "group": 3
+   },
+   "map": "tex/desk_lamp_arm_01_light_1024.jpg",
+   "mul": [
+    1,
+    1,
+    1
+   ],
+   "add": [
+    0,
+    0,
+    0
+   ]
+  },
+  "round_spectacles": {
+   "kind": "asset",
+   "spec": 0.05,
+   "rough": 0.6,
+   "map": "tex/round_spectacles_512.jpg",
+   "mul": [
+    1,
+    1,
+    1
+   ],
+   "add": [
+    0,
+    0,
+    0
+   ]
+  },
+  "round_spectacles_glass": {
+   "kind": "asset",
+   "spec": 0.05,
+   "rough": 0.6,
+   "map": "tex/round_spectacles_glass_512.png",
+   "mul": [
+    1,
+    1,
+    1
+   ],
+   "add": [
+    0,
+    0,
+    0
+   ],
+   "alphaTest": 0.5
+  },
+  "rubber": {
+   "kind": "solid",
+   "color": [
+    0.00605,
+    0.00605,
+    0.00605
+   ],
+   "spec": 0.0,
+   "rough": 0.9
+  },
+  "curtain": {
+   "kind": "tex",
+   "mul": [
+    2.22854,
+    1.4482,
+    0.83174
+   ],
+   "add": [
+    0.15826,
+    0.14758,
+    0.12752
+   ],
+   "spec": 0.0,
+   "rough": 1.0,
+   "map": "tex/rough_linen_diff_2k_1024.jpg"
+  },
+  "potted_plant_01_leaves": {
+   "kind": "asset",
+   "spec": 0.05,
+   "rough": 0.6,
+   "map": "tex/potted_plant_01_leaves_1024.png",
+   "mul": [
+    1,
+    1,
+    1
+   ],
+   "add": [
+    0,
+    0,
+    0
+   ],
+   "alphaTest": 0.5
+  },
+  "potted_plant_01_pot": {
+   "kind": "asset",
+   "spec": 0.05,
+   "rough": 0.6,
+   "map": "tex/potted_plant_01_pot_1024.jpg",
+   "mul": [
+    1,
+    1,
+    1
+   ],
+   "add": [
+    0,
+    0,
+    0
+   ]
+  },
+  "hanging_picture_frame_03": {
+   "kind": "asset",
+   "spec": 0.05,
+   "rough": 0.6,
+   "map": "tex/hanging_picture_frame_03_1024.jpg",
+   "mul": [
+    1,
+    1,
+    1
+   ],
+   "add": [
+    0,
+    0,
+    0
+   ]
+  },
+  "hanging_picture_frame_03_artwork": {
+   "kind": "asset",
+   "spec": 0.05,
+   "rough": 0.6,
+   "map": "tex/hanging_picture_frame_03_artwork_1024.jpg",
+   "mul": [
+    1,
+    1,
+    1
+   ],
+   "add": [
+    0,
+    0,
+    0
+   ]
+  },
+  "hanging_picture_frame_03_glass": {
+   "kind": "solid",
+   "spec": 0.05,
+   "rough": 0.6,
+   "color": [
+    0.0057,
+    0.0057,
+    0.0057
+   ]
+  },
+  "cloth_1": {
+   "kind": "tex",
+   "mul": [
+    0.07335,
+    0.07582,
+    0.09247
+   ],
+   "add": [
+    0.00231,
+    0.00343,
+    0.0063
+   ],
+   "spec": 0.0,
+   "rough": 0.9,
+   "map": "tex/rough_linen_diff_2k_1024.jpg"
+  },
+  "cloth_3": {
+   "kind": "tex",
+   "mul": [
+    0.61662,
+    0.28137,
+    0.08989
+   ],
+   "add": [
+    0.01946,
+    0.01274,
+    0.00612
+   ],
+   "spec": 0.0,
+   "rough": 0.9,
+   "map": "tex/rough_linen_diff_2k_1024.jpg"
+  },
+  "cloth_9": {
+   "kind": "tex",
+   "mul": [
+    2.19842,
+    1.39265,
+    0.7468
+   ],
+   "add": [
+    0.06939,
+    0.06308,
+    0.05089
+   ],
+   "spec": 0.0,
+   "rough": 0.9,
+   "map": "tex/rough_linen_diff_2k_1024.jpg"
+  },
+  "cloth_8": {
+   "kind": "tex",
+   "mul": [
+    1.42826,
+    0.79773,
+    0.31146
+   ],
+   "add": [
+    0.04508,
+    0.03613,
+    0.02122
+   ],
+   "spec": 0.0,
+   "rough": 0.9,
+   "map": "tex/rough_linen_diff_2k_1024.jpg"
+  },
+  "cloth_7": {
+   "kind": "tex",
+   "mul": [
+    0.19406,
+    0.19098,
+    0.15004
+   ],
+   "add": [
+    0.00612,
+    0.00865,
+    0.01022
+   ],
+   "spec": 0.0,
+   "rough": 0.9,
+   "map": "tex/rough_linen_diff_2k_1024.jpg"
+  },
+  "cloth_5": {
+   "kind": "tex",
+   "mul": [
+    0.0614,
+    0.04279,
+    0.03114
+   ],
+   "add": [
+    0.00194,
+    0.00194,
+    0.00212
+   ],
+   "spec": 0.0,
+   "rough": 0.9,
+   "map": "tex/rough_linen_diff_2k_1024.jpg"
+  },
+  "alarm_clock_01": {
+   "kind": "asset",
+   "spec": 0.05,
+   "rough": 0.6,
+   "map": "tex/alarm_clock_01_512.jpg",
+   "mul": [
+    1,
+    1,
+    1
+   ],
+   "add": [
+    0,
+    0,
+    0
+   ]
+  },
+  "alarm_clock_01_Glass": {
+   "kind": "asset",
+   "spec": 0.05,
+   "rough": 0.6,
+   "map": "tex/alarm_clock_01_Glass_512.png",
+   "mul": [
+    1,
+    1,
+    1
+   ],
+   "add": [
+    0,
+    0,
+    0
+   ],
+   "alphaTest": 0.5
+  },
+  "wicker_basket_01": {
+   "kind": "asset",
+   "spec": 0.05,
+   "rough": 0.6,
+   "map": "tex/wicker_basket_01_512.jpg",
+   "mul": [
+    1,
+    1,
+    1
+   ],
+   "add": [
+    0,
+    0,
+    0
+   ]
+  },
+  "standing_picture_frame_01_glass": {
+   "kind": "asset",
+   "spec": 0.05,
+   "rough": 0.6,
+   "map": "tex/standing_picture_frame_01_glass_512.png",
+   "mul": [
+    1,
+    1,
+    1
+   ],
+   "add": [
+    0,
+    0,
+    0
+   ],
+   "alphaTest": 0.5
+  },
+  "standing_picture_frame_01_artwork": {
+   "kind": "asset",
+   "spec": 0.05,
+   "rough": 0.6,
+   "map": "tex/standing_picture_frame_01_artwork_512.jpg",
+   "mul": [
+    1,
+    1,
+    1
+   ],
+   "add": [
+    0,
+    0,
+    0
+   ]
+  },
+  "standing_picture_frame_01": {
+   "kind": "asset",
+   "spec": 0.05,
+   "rough": 0.6,
+   "map": "tex/standing_picture_frame_01_512.jpg",
+   "mul": [
+    1,
+    1,
+    1
+   ],
+   "add": [
+    0,
+    0,
+    0
+   ]
+  },
+  "brass_vase_001": {
+   "kind": "asset",
+   "spec": 0.05,
+   "rough": 0.6,
+   "map": "tex/brass_vase_001_512.jpg",
+   "mul": [
+    1,
+    1,
+    1
+   ],
+   "add": [
+    0,
+    0,
+    0
+   ]
+  },
+  "cloth_10": {
+   "kind": "tex",
+   "mul": [
+    0.8309,
+    0.51786,
+    0.27072
+   ],
+   "add": [
+    0.02622,
+    0.02345,
+    0.01845
+   ],
+   "spec": 0.0,
+   "rough": 0.9,
+   "map": "tex/rough_linen_diff_2k_1024.jpg"
+  },
+  "mantel_clock_01": {
+   "kind": "asset",
+   "spec": 0.05,
+   "rough": 0.6,
+   "map": "tex/mantel_clock_01_512.jpg",
+   "mul": [
+    1,
+    1,
+    1
+   ],
+   "add": [
+    0,
+    0,
+    0
+   ]
+  },
+  "mantel_clock_01_glass": {
+   "kind": "asset",
+   "spec": 0.05,
+   "rough": 0.6,
+   "map": "tex/mantel_clock_01_glass_512.png",
+   "mul": [
+    1,
+    1,
+    1
+   ],
+   "add": [
+    0,
+    0,
+    0
+   ],
+   "alphaTest": 0.5
+  },
+  "ceramic_vase_02": {
+   "kind": "asset",
+   "spec": 0.05,
+   "rough": 0.6,
+   "map": "tex/ceramic_vase_02_512.jpg",
+   "mul": [
+    1,
+    1,
+    1
+   ],
+   "add": [
+    0,
+    0,
+    0
+   ]
+  },
+  "potted_plant_04.001": {
+   "kind": "asset",
+   "spec": 0.05,
+   "rough": 0.6,
+   "map": "tex/potted_plant_04.001_1024.jpg",
+   "mul": [
+    1,
+    1,
+    1
+   ],
+   "add": [
+    0,
+    0,
+    0
+   ]
+  },
+  "wall_clock": {
+   "kind": "asset",
+   "spec": 0.05,
+   "rough": 0.6,
+   "map": "tex/wall_clock_512.jpg",
+   "mul": [
+    1,
+    1,
+    1
+   ],
+   "add": [
+    0,
+    0,
+    0
+   ]
+  },
+  "wall_clock_glass": {
+   "kind": "solid",
+   "spec": 0.05,
+   "rough": 0.6,
+   "color": [
+    0.8,
+    0.8,
+    0.8
+   ]
+  },
+  "wicker_basket_02": {
+   "kind": "asset",
+   "spec": 0.05,
+   "rough": 0.6,
+   "map": "tex/wicker_basket_02_512.jpg",
+   "mul": [
+    1,
+    1,
+    1
+   ],
+   "add": [
+    0,
+    0,
+    0
+   ]
+  },
+  "cloth_6": {
+   "kind": "tex",
+   "mul": [
+    0.46584,
+    0.1512,
+    0.04858
+   ],
+   "add": [
+    0.0147,
+    0.00685,
+    0.00331
+   ],
+   "spec": 0.0,
+   "rough": 0.9,
+   "map": "tex/rough_linen_diff_2k_1024.jpg"
+  },
+  "cloth_13": {
+   "kind": "tex",
+   "mul": [
+    2.50711,
+    1.6624,
+    0.96619
+   ],
+   "add": [
+    0.07913,
+    0.07529,
+    0.06584
+   ],
+   "spec": 0.0,
+   "rough": 0.9,
+   "map": "tex/rough_linen_diff_2k_1024.jpg"
+  },
+  "cloth_12": {
+   "kind": "tex",
+   "mul": [
+    1.03852,
+    0.15535,
+    0.04681
+   ],
+   "add": [
+    0.03278,
+    0.00704,
+    0.00319
+   ],
+   "spec": 0.0,
+   "rough": 0.9,
+   "map": "tex/rough_linen_diff_2k_1024.jpg"
+  },
+  "book_leather": {
+   "kind": "tex",
+   "mul": [
+    1.27198,
+    1.58702,
+    3.43191
+   ],
+   "add": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "spec": 0.04,
+   "rough": 0.6,
+   "map": "tex/brown_leather_diff_2k_1024.jpg"
+  },
+  "cloth_0": {
+   "kind": "tex",
+   "mul": [
+    0.35463,
+    0.0678,
+    0.03254
+   ],
+   "add": [
+    0.01119,
+    0.00307,
+    0.00222
+   ],
+   "spec": 0.0,
+   "rough": 0.9,
+   "map": "tex/rough_linen_diff_2k_1024.jpg"
+  },
+  "cloth_11": {
+   "kind": "tex",
+   "mul": [
+    0.3092,
+    0.25826,
+    0.07295
+   ],
+   "add": [
+    0.00976,
+    0.0117,
+    0.00497
+   ],
+   "spec": 0.0,
+   "rough": 0.9,
+   "map": "tex/rough_linen_diff_2k_1024.jpg"
+  },
+  "cloth_2": {
+   "kind": "tex",
+   "mul": [
+    0.1088,
+    0.13523,
+    0.06419
+   ],
+   "add": [
+    0.00343,
+    0.00612,
+    0.00437
+   ],
+   "spec": 0.0,
+   "rough": 0.9,
+   "map": "tex/rough_linen_diff_2k_1024.jpg"
+  },
+  "book_encyclopedia_set_01_cover": {
+   "kind": "asset",
+   "spec": 0.05,
+   "rough": 0.6,
+   "map": "tex/book_encyclopedia_set_01_cover_1024.jpg",
+   "mul": [
+    1,
+    1,
+    1
+   ],
+   "add": [
+    0,
+    0,
+    0
+   ]
+  },
+  "book_encyclopedia_set_01_paper": {
+   "kind": "asset",
+   "spec": 0.05,
+   "rough": 0.6,
+   "map": "tex/book_encyclopedia_set_01_paper_1024.jpg",
+   "mul": [
+    1,
+    1,
+    1
+   ],
+   "add": [
+    0,
+    0,
+    0
+   ]
+  },
+  "cloth_4": {
+   "kind": "tex",
+   "mul": [
+    0.24773,
+    0.06527,
+    0.05414
+   ],
+   "add": [
+    0.00782,
+    0.00296,
+    0.00369
+   ],
+   "spec": 0.0,
+   "rough": 0.9,
+   "map": "tex/rough_linen_diff_2k_1024.jpg"
+  },
+  "ceramic_vase_01": {
+   "kind": "asset",
+   "spec": 0.05,
+   "rough": 0.6,
+   "map": "tex/ceramic_vase_01_512.jpg",
+   "mul": [
+    1,
+    1,
+    1
+   ],
+   "add": [
+    0,
+    0,
+    0
+   ]
+  },
+  "Camera_01_lens_body": {
+   "kind": "asset",
+   "spec": 0.05,
+   "rough": 0.6,
+   "map": "tex/Camera_01_lens_body_512.jpg",
+   "mul": [
+    1,
+    1,
+    1
+   ],
+   "add": [
+    0,
+    0,
+    0
+   ]
+  },
+  "Camera_01_lens": {
+   "kind": "solid",
+   "spec": 0.05,
+   "rough": 0.6,
+   "color": [
+    0.8,
+    0.8,
+    0.8
+   ]
+  },
+  "Camera_01_body": {
+   "kind": "asset",
+   "spec": 0.05,
+   "rough": 0.6,
+   "map": "tex/Camera_01_body_512.jpg",
+   "mul": [
+    1,
+    1,
+    1
+   ],
+   "add": [
+    0,
+    0,
+    0
+   ]
+  },
+  "Camera_01_strap": {
+   "kind": "asset",
+   "spec": 0.05,
+   "rough": 0.6,
+   "map": "tex/Camera_01_strap_512.jpg",
+   "mul": [
+    1,
+    1,
+    1
+   ],
+   "add": [
+    0,
+    0,
+    0
+   ]
+  },
+  "standing_picture_frame_02_artwork": {
+   "kind": "asset",
+   "spec": 0.05,
+   "rough": 0.6,
+   "map": "tex/standing_picture_frame_02_artwork_512.jpg",
+   "mul": [
+    1,
+    1,
+    1
+   ],
+   "add": [
+    0,
+    0,
+    0
+   ]
+  },
+  "standing_picture_frame_02": {
+   "kind": "asset",
+   "spec": 0.05,
+   "rough": 0.6,
+   "map": "tex/standing_picture_frame_02_512.jpg",
+   "mul": [
+    1,
+    1,
+    1
+   ],
+   "add": [
+    0,
+    0,
+    0
+   ]
+  },
+  "standing_picture_frame_02_glass": {
+   "kind": "asset",
+   "spec": 0.05,
+   "rough": 0.6,
+   "map": "tex/standing_picture_frame_02_glass_512.png",
+   "mul": [
+    1,
+    1,
+    1
+   ],
+   "add": [
+    0,
+    0,
+    0
+   ],
+   "alphaTest": 0.5
+  },
+  "ceramic_vase_03": {
+   "kind": "asset",
+   "spec": 0.05,
+   "rough": 0.6,
+   "map": "tex/ceramic_vase_03_512.jpg",
+   "mul": [
+    1,
+    1,
+    1
+   ],
+   "add": [
+    0,
+    0,
+    0
+   ]
+  },
+  "potted_plant_04.002": {
+   "kind": "asset",
+   "spec": 0.05,
+   "rough": 0.6,
+   "map": "tex/potted_plant_04.002_1024.jpg",
+   "mul": [
+    1,
+    1,
+    1
+   ],
+   "add": [
+    0,
+    0,
+    0
+   ]
+  },
+  "standing_picture_frame_01_glass.001": {
+   "kind": "asset",
+   "spec": 0.05,
+   "rough": 0.6,
+   "map": "tex/standing_picture_frame_01_glass.001_512.png",
+   "mul": [
+    1,
+    1,
+    1
+   ],
+   "add": [
+    0,
+    0,
+    0
+   ],
+   "alphaTest": 0.5
+  },
+  "standing_picture_frame_01_artwork.001": {
+   "kind": "asset",
+   "spec": 0.05,
+   "rough": 0.6,
+   "map": "tex/standing_picture_frame_01_artwork.001_512.jpg",
+   "mul": [
+    1,
+    1,
+    1
+   ],
+   "add": [
+    0,
+    0,
+    0
+   ]
+  },
+  "standing_picture_frame_01.001": {
+   "kind": "asset",
+   "spec": 0.05,
+   "rough": 0.6,
+   "map": "tex/standing_picture_frame_01.001_512.jpg",
+   "mul": [
+    1,
+    1,
+    1
+   ],
+   "add": [
+    0,
+    0,
+    0
+   ]
+  },
+  "alu_dark": {
+   "kind": "solid",
+   "color": [
+    0.09306,
+    0.09759,
+    0.10702
+   ],
+   "spec": 0.2,
+   "rough": 0.35
+  },
+  "shade_table": {
+   "kind": "shade",
+   "color": [
+    0.86316,
+    0.76815,
+    0.60383
+   ],
+   "spec": 0.0,
+   "rough": 0.8,
+   "group": 1,
+   "emit": [
+    1.0,
+    0.69387,
+    0.39157
+   ]
+  },
+  "calathea_orbifolia_01": {
+   "kind": "asset",
+   "spec": 0.05,
+   "rough": 0.6,
+   "map": "tex/calathea_orbifolia_01_1024.png",
+   "mul": [
+    1,
+    1,
+    1
+   ],
+   "add": [
+    0,
+    0,
+    0
+   ],
+   "alphaTest": 0.5
+  },
+  "potted_plant_02_pot": {
+   "kind": "asset",
+   "spec": 0.05,
+   "rough": 0.6,
+   "map": "tex/potted_plant_02_pot_1024.jpg",
+   "mul": [
+    1,
+    1,
+    1
+   ],
+   "add": [
+    0,
+    0,
+    0
+   ]
+  },
+  "potted_plant_02_leaves": {
+   "kind": "asset",
+   "spec": 0.05,
+   "rough": 0.6,
+   "map": "tex/potted_plant_02_leaves_1024.png",
+   "mul": [
+    1,
+    1,
+    1
+   ],
+   "add": [
+    0,
+    0,
+    0
+   ],
+   "alphaTest": 0.5
+  }
+ },
+ "room": {
+  "id": "office",
+  "rect": [
+   6.0,
+   -10.0,
+   12.0,
+   -5.0
+  ],
+  "height": 2.7,
+  "cutEast": 1.05,
+  "cutSouth": 0.45
+ },
+ "colliders": [
+  {
+   "c": [
+    9.0,
+    -10.12
+   ],
+   "h": [
+    3.24,
+    0.12
+   ],
+   "a": -0.0,
+   "y": [
+    0.0,
+    2.7
+   ],
+   "walk": false,
+   "kind": "wall"
+  },
+  {
+   "c": [
+    5.88,
+    -7.38
+   ],
+   "h": [
+    0.12,
+    2.62
+   ],
+   "a": -0.0,
+   "y": [
+    0.0,
+    2.7
+   ],
+   "walk": false,
+   "kind": "wall"
+  },
+  {
+   "c": [
+    12.12,
+    -7.38
+   ],
+   "h": [
+    0.12,
+    2.62
+   ],
+   "a": -0.0,
+   "y": [
+    0.0,
+    2.7
+   ],
+   "walk": false,
+   "kind": "wall"
+  },
+  {
+   "c": [
+    9.0,
+    -4.88
+   ],
+   "h": [
+    3.0,
+    0.12
+   ],
+   "a": -0.0,
+   "y": [
+    0.0,
+    2.7
+   ],
+   "walk": false,
+   "kind": "wall"
+  },
+  {
+   "c": [
+    8.8,
+    -9.47
+   ],
+   "h": [
+    1.25,
+    0.39
+   ],
+   "a": -0.0,
+   "y": [
+    0.718,
+    0.75
+   ],
+   "walk": true,
+   "kind": "desk"
+  },
+  {
+   "c": [
+    7.62,
+    -9.47
+   ],
+   "h": [
+    0.025,
+    0.35
+   ],
+   "a": -0.0,
+   "y": [
+    0.0,
+    0.718
+   ],
+   "walk": false,
+   "kind": "desk"
+  },
+  {
+   "c": [
+    9.98,
+    -9.47
+   ],
+   "h": [
+    0.025,
+    0.35
+   ],
+   "a": -0.0,
+   "y": [
+    0.0,
+    0.718
+   ],
+   "walk": false,
+   "kind": "desk"
+  },
+  {
+   "c": [
+    8.8,
+    -9.725
+   ],
+   "h": [
+    1.16,
+    0.065
+   ],
+   "a": -0.0,
+   "y": [
+    0.618,
+    0.718
+   ],
+   "walk": false,
+   "kind": "desk"
+  },
+  {
+   "c": [
+    8.46,
+    -9.6
+   ],
+   "h": [
+    0.31,
+    0.12
+   ],
+   "a": -0.0,
+   "y": [
+    0.75,
+    1.225
+   ],
+   "walk": false,
+   "kind": "prop"
+  },
+  {
+   "c": [
+    9.16,
+    -9.6
+   ],
+   "h": [
+    0.31,
+    0.12
+   ],
+   "a": -0.0,
+   "y": [
+    0.75,
+    1.225
+   ],
+   "walk": false,
+   "kind": "prop"
+  },
+  {
+   "c": [
+    7.75,
+    -9.675
+   ],
+   "h": [
+    0.15,
+    0.175
+   ],
+   "a": -0.0,
+   "y": [
+    0.75,
+    1.35
+   ],
+   "walk": false,
+   "kind": "prop"
+  },
+  {
+   "c": [
+    7.8,
+    -9.74
+   ],
+   "h": [
+    0.045,
+    0.045
+   ],
+   "a": -0.0,
+   "y": [
+    0.75,
+    0.84
+   ],
+   "walk": false,
+   "kind": "prop"
+  },
+  {
+   "c": [
+    9.9,
+    -9.7
+   ],
+   "h": [
+    0.09,
+    0.09
+   ],
+   "a": -0.0,
+   "y": [
+    0.75,
+    1.02
+   ],
+   "walk": false,
+   "kind": "prop"
+  },
+  {
+   "c": [
+    8.8,
+    -8.455
+   ],
+   "h": [
+    0.255,
+    0.24
+   ],
+   "a": -3.14159,
+   "y": [
+    0.0,
+    0.52
+   ],
+   "walk": true,
+   "kind": "chair"
+  },
+  {
+   "c": [
+    8.8,
+    -8.15
+   ],
+   "h": [
+    0.235,
+    0.09
+   ],
+   "a": -3.14159,
+   "y": [
+    0.52,
+    1.2
+   ],
+   "walk": false,
+   "kind": "chair"
+  },
+  {
+   "c": [
+    10.28,
+    -9.62
+   ],
+   "h": [
+    0.15,
+    0.15
+   ],
+   "a": -0.0,
+   "y": [
+    0.0,
+    0.32
+   ],
+   "walk": false,
+   "kind": "prop"
+  },
+  {
+   "c": [
+    6.62,
+    -9.45
+   ],
+   "h": [
+    0.1828,
+    0.205
+   ],
+   "a": -0.0,
+   "y": [
+    0.0,
+    1.3
+   ],
+   "walk": false,
+   "kind": "prop"
+  },
+  {
+   "c": [
+    11.42,
+    -9.82
+   ],
+   "h": [
+    0.4,
+    0.1711
+   ],
+   "a": -0.0,
+   "y": [
+    0.0,
+    1.3189
+   ],
+   "walk": false,
+   "kind": "prop"
+  },
+  {
+   "c": [
+    6.17,
+    -7.925
+   ],
+   "h": [
+    0.17,
+    1.125
+   ],
+   "a": -0.0,
+   "y": [
+    0.0,
+    2.1
+   ],
+   "walk": false,
+   "kind": "shelf"
+  },
+  {
+   "c": [
+    11.7819,
+    -8.3
+   ],
+   "h": [
+    0.2133,
+    1.0
+   ],
+   "a": -0.0,
+   "y": [
+    0.0,
+    0.5577
+   ],
+   "walk": true,
+   "kind": "prop"
+  },
+  {
+   "c": [
+    11.776,
+    -7.9
+   ],
+   "h": [
+    0.43,
+    0.032
+   ],
+   "a": 1.5708,
+   "y": [
+    0.5694,
+    1.1224
+   ],
+   "walk": false,
+   "kind": "prop"
+  },
+  {
+   "c": [
+    11.75,
+    -9.05
+   ],
+   "h": [
+    0.14,
+    0.14
+   ],
+   "a": -0.0,
+   "y": [
+    0.5574,
+    0.9774
+   ],
+   "walk": false,
+   "kind": "prop"
+  },
+  {
+   "c": [
+    11.76,
+    -8.62
+   ],
+   "h": [
+    0.1319,
+    0.1778
+   ],
+   "a": -0.0,
+   "y": [
+    0.5574,
+    0.8574
+   ],
+   "walk": false,
+   "kind": "prop"
+  },
+  {
+   "c": [
+    10.1433,
+    -6.4566
+   ],
+   "h": [
+    0.33,
+    0.265
+   ],
+   "a": 1.309,
+   "y": [
+    0.0,
+    0.48
+   ],
+   "walk": true,
+   "kind": "chair"
+  },
+  {
+   "c": [
+    10.6505,
+    -6.5925
+   ],
+   "h": [
+    0.43,
+    0.23
+   ],
+   "a": 1.309,
+   "y": [
+    0.0,
+    1.0
+   ],
+   "walk": false,
+   "kind": "chair"
+  },
+  {
+   "c": [
+    9.35,
+    -6.25
+   ],
+   "h": [
+    0.2497,
+    0.2043
+   ],
+   "a": -0.0,
+   "y": [
+    0.0,
+    0.5
+   ],
+   "walk": true,
+   "kind": "prop"
+  },
+  {
+   "c": [
+    11.35,
+    -5.75
+   ],
+   "h": [
+    0.17,
+    0.17
+   ],
+   "a": -0.0,
+   "y": [
+    0.0,
+    1.58
+   ],
+   "walk": false,
+   "kind": "prop"
+  },
+  {
+   "c": [
+    11.4,
+    -5.43
+   ],
+   "h": [
+    0.2626,
+    0.2431
+   ],
+   "a": -0.0,
+   "y": [
+    0.0,
+    0.75
+   ],
+   "walk": false,
+   "kind": "prop"
+  }
+ ],
+ "spots": [
+  {
+   "id": "desk",
+   "label": "Desk",
+   "prop": [
+    8.8,
+    -9.4
+   ],
+   "stand": [
+    8.8,
+    -7.75
+   ],
+   "room": "office",
+   "items": [
+    "screen-experience",
+    "screen-projects",
+    "book-about"
+   ]
+  },
+  {
+   "id": "shelf",
+   "label": "Bookshelf",
+   "prop": [
+    6.3,
+    -7.95
+   ],
+   "stand": [
+    7.05,
+    -7.95
+   ],
+   "room": "office",
+   "items": [
+    "book-skills",
+    "book-education",
+    "book-contact"
+   ]
+  },
+  {
+   "id": "tv",
+   "label": "TV",
+   "prop": [
+    11.76,
+    -7.9
+   ],
+   "stand": [
+    10.7,
+    -7.9
+   ],
+   "room": "office",
+   "items": [
+    "tv-certificates"
+   ]
+  }
+ ],
+ "hotspots": [
+  {
+   "id": "screen-experience",
+   "kind": "screen",
+   "label": "Experience",
+   "topic": "experience",
+   "room": "office",
+   "pos": [
+    8.4615,
+    1.0515,
+    -9.5879
+   ],
+   "size": [
+    0.608,
+    0.335
+   ],
+   "face": [
+    0.1197,
+    0.9928
+   ],
+   "corners": [
+    [
+     8.1596,
+     0.884,
+     -9.5515
+    ],
+    [
+     8.7633,
+     0.884,
+     -9.6243
+    ],
+    [
+     8.7633,
+     1.219,
+     -9.6243
+    ],
+    [
+     8.1596,
+     1.219,
+     -9.5515
+    ]
+   ]
+  },
+  {
+   "id": "screen-projects",
+   "kind": "screen",
+   "label": "Projects",
+   "topic": "projects",
+   "room": "office",
+   "pos": [
+    9.1585,
+    1.0515,
+    -9.5879
+   ],
+   "size": [
+    0.608,
+    0.335
+   ],
+   "face": [
+    -0.1197,
+    0.9928
+   ],
+   "corners": [
+    [
+     8.8567,
+     0.884,
+     -9.6243
+    ],
+    [
+     9.4604,
+     0.884,
+     -9.5515
+    ],
+    [
+     9.4604,
+     1.219,
+     -9.5515
+    ],
+    [
+     8.8567,
+     1.219,
+     -9.6243
+    ]
+   ]
+  },
+  {
+   "id": "tv-certificates",
+   "kind": "screen",
+   "label": "Certificates",
+   "topic": "certificates",
+   "room": "office",
+   "pos": [
+    11.7468,
+    0.8844,
+    -7.9
+   ],
+   "size": [
+    0.824,
+    0.46
+   ],
+   "face": [
+    -1.0,
+    -0.0
+   ],
+   "corners": [
+    [
+     11.7468,
+     0.6544,
+     -8.312
+    ],
+    [
+     11.7468,
+     0.6544,
+     -7.488
+    ],
+    [
+     11.7468,
+     1.1144,
+     -7.488
+    ],
+    [
+     11.7468,
+     1.1144,
+     -8.312
+    ]
+   ]
+  },
+  {
+   "id": "book-about",
+   "kind": "book",
+   "label": "About me",
+   "topic": "about",
+   "room": "office",
+   "pos": [
+    8.04,
+    0.765,
+    -9.3
+   ],
+   "size": [
+    0.165,
+    0.235
+   ],
+   "face": [
+    0.0,
+    1.0
+   ],
+   "book": "about",
+   "group": null
+  },
+  {
+   "id": "book-skills",
+   "kind": "book",
+   "label": "Skills",
+   "topic": "skills",
+   "room": "office",
+   "pos": [
+    6.247,
+    1.4265,
+    -8.3857
+   ],
+   "size": [
+    0.042,
+    0.265
+   ],
+   "face": [
+    1.0,
+    0.0
+   ],
+   "book": "skills",
+   "group": "bookshelf"
+  },
+  {
+   "id": "book-education",
+   "kind": "book",
+   "label": "Education",
+   "topic": "education",
+   "room": "office",
+   "pos": [
+    6.247,
+    1.4265,
+    -7.0479
+   ],
+   "size": [
+    0.042,
+    0.265
+   ],
+   "face": [
+    1.0,
+    0.0
+   ],
+   "book": "education",
+   "group": "bookshelf"
+  },
+  {
+   "id": "book-contact",
+   "kind": "book",
+   "label": "Contact",
+   "topic": "contact",
+   "room": "office",
+   "pos": [
+    6.247,
+    1.0235,
+    -8.0752
+   ],
+   "size": [
+    0.042,
+    0.265
+   ],
+   "face": [
+    1.0,
+    0.0
+   ],
+   "book": "contact",
+   "group": "bookshelf"
+  }
+ ],
+ "books": {
+  "about": {
+   "centre": [
+    8.04,
+    0.765,
+    -9.3
+   ],
+   "u": [
+    0.9848,
+    0.0,
+    -0.1736
+   ],
+   "v": [
+    -0.1736,
+    0.0,
+    -0.9848
+   ],
+   "n": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "size": [
+    0.165,
+    0.235,
+    0.03
+   ],
+   "color": "#1f3150",
+   "title": "ABOUT ME",
+   "part": 1,
+   "node": "hero_about"
+  },
+  "contact": {
+   "centre": [
+    6.247,
+    1.0235,
+    -8.0752
+   ],
+   "u": [
+    -1.0,
+    0.0,
+    -0.0
+   ],
+   "v": [
+    0.0,
+    1.0,
+    -0.0
+   ],
+   "n": [
+    0.0,
+    -0.0,
+    -1.0
+   ],
+   "size": [
+    0.19,
+    0.265,
+    0.042
+   ],
+   "color": "#9a6a22",
+   "title": "CONTACT",
+   "part": 4,
+   "node": "hero_contact"
+  },
+  "education": {
+   "centre": [
+    6.247,
+    1.4265,
+    -7.0479
+   ],
+   "u": [
+    -1.0,
+    0.0,
+    -0.0
+   ],
+   "v": [
+    0.0,
+    1.0,
+    -0.0
+   ],
+   "n": [
+    0.0,
+    -0.0,
+    -1.0
+   ],
+   "size": [
+    0.19,
+    0.265,
+    0.042
+   ],
+   "color": "#24493a",
+   "title": "EDUCATION",
+   "part": 3,
+   "node": "hero_education"
+  },
+  "skills": {
+   "centre": [
+    6.247,
+    1.4265,
+    -8.3857
+   ],
+   "u": [
+    -1.0,
+    0.0,
+    -0.0
+   ],
+   "v": [
+    0.0,
+    1.0,
+    -0.0
+   ],
+   "n": [
+    0.0,
+    -0.0,
+    -1.0
+   ],
+   "size": [
+    0.19,
+    0.265,
+    0.042
+   ],
+   "color": "#7a2e22",
+   "title": "SKILLS",
+   "part": 2,
+   "node": "hero_skills"
+  }
+ },
+ "props": {
+  "mug_desk": {
+   "node": "prop_mug_desk",
+   "base": [
+    9.94,
+    0.75,
+    -9.25
+   ],
+   "r": 0.041,
+   "h": 0.093
+  },
+  "mug_side": {
+   "node": "prop_mug_side",
+   "base": [
+    9.42,
+    0.5,
+    -6.32
+   ],
+   "r": 0.041,
+   "h": 0.093
+  }
+ },
+ "lamps": [
+  {
+   "id": "desk",
+   "label": "Desk lamp",
+   "group": 3,
+   "pos": [
+    7.8727,
+    1.2,
+    -9.6073
+   ],
+   "reach": 1.05
+  },
+  {
+   "id": "table",
+   "label": "Table lamp",
+   "group": 1,
+   "pos": [
+    11.75,
+    0.8934,
+    -9.05
+   ],
+   "reach": 1.15
+  },
+  {
+   "id": "floor",
+   "label": "Floor lamp",
+   "group": 0,
+   "pos": [
+    11.35,
+    1.42,
+    -5.75
+   ],
+   "reach": 1.05
+  }
+ ],
+ "spawn": [
+  9.2,
+  -6.3
+ ]
+}

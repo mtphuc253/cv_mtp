@@ -1,7 +1,8 @@
 "use client"
 
+import Link from "next/link"
 import { AnimatePresence, MotionConfig, motion } from "framer-motion"
-import { Download } from "lucide-react"
+import { Box, Download } from "lucide-react"
 import { ChatGlow } from "@/components/chat/chat-glow"
 import { ChatHome } from "@/components/chat/chat-home"
 import { ChatSidebar } from "@/components/chat/chat-sidebar"
@@ -26,12 +27,21 @@ function ChatHeader() {
           </div>
         </>
       )}
+      {/* the same portfolio as a 3D office you walk round */}
+      <Link
+        href="/house"
+        aria-label="3D office"
+        className="ml-auto inline-flex h-10 items-center gap-2 rounded-full border border-white/15 px-4 text-sm font-medium text-foreground transition-colors hover:bg-white/10"
+      >
+        <Box className="size-4" />
+        <span className="hidden sm:inline">3D office</span>
+      </Link>
       {/* Same pill Gemini uses for its "Sign in" button. */}
       <a
         href={profile.cvUrl}
         target="_blank"
         rel="noopener noreferrer"
-        className="ml-auto inline-flex h-10 items-center gap-2 rounded-full bg-[#004a77] px-5 text-sm font-medium text-[#c2e7ff] transition-colors hover:bg-[#005a92]"
+        className="inline-flex h-10 items-center gap-2 rounded-full bg-[#004a77] px-5 text-sm font-medium text-[#c2e7ff] transition-colors hover:bg-[#005a92]"
       >
         <Download className="size-4" />
         Download CV
