@@ -39,7 +39,9 @@ export function timeOfDay(t) {
     warm,
     tint: [dim * (1 + 0.08 * warm), dim * (1 - 0.12 * warm), dim * (1 - 0.34 * warm)],
     sky: new Color("#cfdde8").lerp(new Color("#e9c7a6"), warm).lerp(new Color("#1a2133"), night),
-    ground: new Color("#aebf98").lerp(new Color("#bfae86"), warm).lerp(new Color("#262e24"), night),
+    // the floor round the room (backdrop.jsx): a studio sweep by day, a dark stage at night
+    floorIn: new Color("#e1e5ea").lerp(new Color("#eed2ba"), warm).lerp(new Color("#1c1a2b"), night),
+    floorOut: new Color("#b2bac6").lerp(new Color("#c69479"), warm).lerp(new Color("#08070d"), night),
     // How bright unlit things (the mochi) should look with every lamp off; see ambientLevel.
     ambient: 1 - 0.1 * warm - 0.75 * night,
     // Lamps are exposed for the evening; in daylight the eye adapts and they add much less.

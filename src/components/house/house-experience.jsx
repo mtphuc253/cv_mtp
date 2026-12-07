@@ -152,7 +152,7 @@ export default function HouseExperience() {
   const first = view === "first"
 
   return (
-    <div className="fixed inset-0 overflow-hidden bg-[#cfe0ee]">
+    <div className="fixed inset-0 overflow-hidden bg-[#08070d]">
       {webgl && (
         <Canvas
           flat

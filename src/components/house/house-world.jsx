@@ -13,6 +13,7 @@ import { bookPose, easeInOut, FOV, screenPose, TAN_HALF } from "./focus-camera"
 import { HeroBook } from "./hero-book"
 import { ScreenPower } from "./screen-power"
 import { Mochi } from "./mochi"
+import { Backdrop, Motes } from "./backdrop"
 import { pageOwnsKey } from "./house-ui"
 
 export { FOV }
@@ -294,47 +295,20 @@ function KnockProps({ scene, sim }) {
   return items.map((it) => <primitive key={it.id} object={it.puddle} />)
 }
 
-// Sky colour and lawn follow the time of day.
-function Atmosphere({ lightingRef, groundRef }) {
-  const { scene } = useThree()
-  const bg = useRef(new Color("#cfe0ee"))
-  useEffect(() => {
-    scene.background = bg.current
-    return () => {
-      scene.background = null
-    }
-  }, [scene])
-  useFrame((_, delta) => {
-    const k = 1 - Math.exp(-delta * 4)
-    const tod = timeOfDay(lightingRef.current.time)
-    bg.current.lerp(tod.sky, k)
-    if (groundRef.current) groundRef.current.color.lerp(tod.ground, k)
-  })
-  return null
-}
-
-// Lawn under the room plus an invisible floor plane that receives clicks (walk here).
-function Ground({ commandsRef, enabled, groundRef }) {
-  const cx = ROOM.x + ROOM.w / 2
-  const cz = ROOM.z + ROOM.d / 2
+// An invisible plane over the room's floor that receives clicks (walk here).
+function Ground({ commandsRef, enabled }) {
   return (
-    <>
-      <mesh rotation-x={-Math.PI / 2} position={[cx, -0.16, cz]}>
-        <planeGeometry args={[220, 220]} />
-        <meshBasicMaterial ref={groundRef} color="#b9cfa1" />
-      </mesh>
-      <mesh
-        rotation-x={-Math.PI / 2}
-        position={[cx, 0.01, cz]}
-        onClick={(e) => {
-          if (!enabled || e.delta > 6) return
-          commandsRef.current?.goToPoint(e.point.x, e.point.z)
-        }}
-      >
-        <planeGeometry args={[ROOM.w, ROOM.d]} />
-        <meshBasicMaterial transparent opacity={0} depthWrite={false} />
-      </mesh>
-    </>
+    <mesh
+      rotation-x={-Math.PI / 2}
+      position={[ROOM.x + ROOM.w / 2, 0.01, ROOM.z + ROOM.d / 2]}
+      onClick={(e) => {
+        if (!enabled || e.delta > 6) return
+        commandsRef.current?.goToPoint(e.point.x, e.point.z)
+      }}
+    >
+      <planeGeometry args={[ROOM.w, ROOM.d]} />
+      <meshBasicMaterial transparent opacity={0} depthWrite={false} />
+    </mesh>
   )
 }
 
@@ -1157,17 +1131,17 @@ export default function HouseWorld({ commandsRef, resetRef, lightingRef, focusId
   }, [view])
   const callbacks = useMemo(() => ({ onTarget, onArrive }), [onTarget, onArrive])
   const interactive = !focusId
-  const groundRef = useRef(null)
   const focus = focusId ? HOTSPOT_BY_ID[focusId] : null
 
   return (
     <>
-      <Atmosphere lightingRef={lightingRef} groundRef={groundRef} />
+      <Backdrop lightingRef={lightingRef} />
+      <Motes lightingRef={lightingRef} />
       <Suspense fallback={null}>
         <OfficeRoom lightingRef={lightingRef} openBook={focus?.kind === "book" ? focus.book : null} bookView={bookView} sim={sim} />
         <ScreenPower focusId={focusId} screenView={screenView} sim={sim} />
       </Suspense>
-      <Ground commandsRef={commandsRef} enabled={interactive && view !== "first"} groundRef={groundRef} />
+      <Ground commandsRef={commandsRef} enabled={interactive && view !== "first"} />
       <Hotspots interactive={interactive} onFocus={onFocus} />
       <Marker sim={sim} />
       <Player sim={sim} nav={nav} commandsRef={commandsRef} callbacks={callbacks} locked={!interactive} lightingRef={lightingRef} ready={ready} />
