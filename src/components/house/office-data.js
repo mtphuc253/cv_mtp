@@ -9,6 +9,17 @@ export const MATERIALS = data.materials
 export const LIGHTMAPS = data.lightmaps
 export const EXPOSURE = data.exposure
 
+// Everything under public/house/office is cached for a year (next.config.mjs), so the URL carries a version:
+// bump it whenever one of those files changes (a new bake, a new texture), and browsers fetch the new ones.
+export const ASSET_VERSION = "2"
+export const assetUrl = (file) => `${ASSET_BASE}${file}?v=${ASSET_VERSION}`
+
+// What the room needs before it can show: the model, the baked lightmaps, then each surface's texture. Listed
+// here so the page can start the downloads with its HTML and the scene can start them side by side.
+export const MODEL_URL = assetUrl("office.glb")
+export const LIGHTMAP_URLS = [data.lightmaps.day.file, data.lightmaps.night.file, ...data.lightmaps.lamps.map((l) => l.file)].map((f) => assetUrl(f))
+export const MAP_URLS = [...new Set(Object.values(data.materials).map((m) => m.map).filter(Boolean))].map((f) => assetUrl(f))
+
 export const CELL = 0.2 // walking grid resolution
 export const RADIUS = 0.28 // how close to a wall or piece of furniture the mochi's centre may get
 

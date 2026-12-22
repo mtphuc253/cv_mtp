@@ -127,7 +127,7 @@
    "kind": "asset",
    "spec": 0.05,
    "rough": 0.6,
-   "map": "tex/hanging_picture_frame_02_glass_1024.png",
+   "map": "tex/hanging_picture_frame_02_glass_1024.webp",
    "mul": [
     1,
     1,
@@ -218,7 +218,7 @@
    "kind": "asset",
    "spec": 0.05,
    "rough": 0.6,
-   "map": "tex/hanging_picture_frame_01_glass_1024.png",
+   "map": "tex/hanging_picture_frame_01_glass_1024.webp",
    "mul": [
     1,
     1,
@@ -794,7 +794,7 @@
    "kind": "asset",
    "spec": 0.05,
    "rough": 0.6,
-   "map": "tex/round_spectacles_glass_512.png",
+   "map": "tex/round_spectacles_glass_512.webp",
    "mul": [
     1,
     1,
@@ -837,7 +837,7 @@
    "kind": "asset",
    "spec": 0.05,
    "rough": 0.6,
-   "map": "tex/potted_plant_01_leaves_1024.png",
+   "map": "tex/potted_plant_01_leaves_1024.webp",
    "mul": [
     1,
     1,
@@ -1024,7 +1024,7 @@
    "kind": "asset",
    "spec": 0.05,
    "rough": 0.6,
-   "map": "tex/alarm_clock_01_Glass_512.png",
+   "map": "tex/alarm_clock_01_Glass_512.webp",
    "mul": [
     1,
     1,
@@ -1057,7 +1057,7 @@
    "kind": "asset",
    "spec": 0.05,
    "rough": 0.6,
-   "map": "tex/standing_picture_frame_01_glass_512.png",
+   "map": "tex/standing_picture_frame_01_glass_512.webp",
    "mul": [
     1,
     1,
@@ -1154,7 +1154,7 @@
    "kind": "asset",
    "spec": 0.05,
    "rough": 0.6,
-   "map": "tex/mantel_clock_01_glass_512.png",
+   "map": "tex/mantel_clock_01_glass_512.webp",
    "mul": [
     1,
     1,
@@ -1511,7 +1511,7 @@
    "kind": "asset",
    "spec": 0.05,
    "rough": 0.6,
-   "map": "tex/standing_picture_frame_02_glass_512.png",
+   "map": "tex/standing_picture_frame_02_glass_512.webp",
    "mul": [
     1,
     1,
@@ -1560,7 +1560,7 @@
    "kind": "asset",
    "spec": 0.05,
    "rough": 0.6,
-   "map": "tex/standing_picture_frame_01_glass.001_512.png",
+   "map": "tex/standing_picture_frame_01_glass.001_512.webp",
    "mul": [
     1,
     1,
@@ -1635,7 +1635,7 @@
    "kind": "asset",
    "spec": 0.05,
    "rough": 0.6,
-   "map": "tex/calathea_orbifolia_01_1024.png",
+   "map": "tex/calathea_orbifolia_01_1024.webp",
    "mul": [
     1,
     1,
@@ -1668,7 +1668,7 @@
    "kind": "asset",
    "spec": 0.05,
    "rough": 0.6,
-   "map": "tex/potted_plant_02_leaves_1024.png",
+   "map": "tex/potted_plant_02_leaves_1024.webp",
    "mul": [
     1,
     1,

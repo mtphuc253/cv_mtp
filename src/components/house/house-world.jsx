@@ -4,7 +4,23 @@ import { Suspense, useEffect, useMemo, useRef, useState } from "react"
 import { useFrame, useThree } from "@react-three/fiber"
 import { useGLTF, useTexture } from "@react-three/drei"
 import { CircleGeometry, Color, Group, Matrix4, Mesh, MeshBasicMaterial, PlaneGeometry, Vector3 } from "three"
-import { ASSET_BASE, BOOKS, EXPOSURE, HOTSPOTS, HOTSPOT_BY_ID, LAMPS, LIGHTMAPS, MATERIALS, PROPS, ROOM, SPAWN, SPOT_BY_ID } from "./office-data"
+import {
+  assetUrl,
+  BOOKS,
+  EXPOSURE,
+  HOTSPOTS,
+  HOTSPOT_BY_ID,
+  LAMPS,
+  LIGHTMAP_URLS,
+  LIGHTMAPS,
+  MAP_URLS,
+  MATERIALS,
+  MODEL_URL,
+  PROPS,
+  ROOM,
+  SPAWN,
+  SPOT_BY_ID,
+} from "./office-data"
 import { createNav } from "./house-nav"
 import { blockerAt, BODY_R, ceilingAt, depenetrate, GRAVITY, groundAt, JUMP_SPEED, MOCHI_H, riseLeft, slideOff, STEP } from "./house-physics"
 import { ambientLevel, lampTarget, timeOfDay } from "./house-lighting"
@@ -66,15 +82,18 @@ function fitRoom(fx, fy, fz, az, el, tanHalf, aspect) {
 
 // ------------------------------------------------------------------------------------------------- the room
 
-const LIGHTMAP_URLS = [LIGHTMAPS.day.file, LIGHTMAPS.night.file, ...LIGHTMAPS.lamps.map((l) => l.file)].map((f) => ASSET_BASE + f)
-const MAP_URLS = [...new Set(Object.values(MATERIALS).map((m) => m.map).filter(Boolean))].map((f) => ASSET_BASE + f)
-const LINEN = ASSET_BASE + (MATERIALS.cloth_about?.map ?? MATERIALS.curtain?.map)
+const LINEN = assetUrl(MATERIALS.cloth_about?.map ?? MATERIALS.curtain?.map)
+
+// The model and every texture start downloading as soon as this module runs, side by side: left to the
+// components, the textures would only be asked for once the model had finished and been read.
+useGLTF.preload(MODEL_URL, "/draco/")
+useTexture.preload([...LIGHTMAP_URLS, ...MAP_URLS])
 
 // The office as baked in Blender: every surface's real texture times the baked light, mixed live from the
 // lighting controls. Also holds the hero books, which leave the bake when they are taken out to be read, and the
 // mugs the mochi can knock over.
 function OfficeRoom({ lightingRef, openBook, bookView, sim }) {
-  const gltf = useGLTF(ASSET_BASE + "office.glb", "/draco/")
+  const gltf = useGLTF(MODEL_URL, "/draco/")
   const textures = useTexture([...LIGHTMAP_URLS, ...MAP_URLS])
 
   const { scene, shared, materials, nodes, linen, closure } = useMemo(() => {
@@ -91,7 +110,7 @@ function OfficeRoom({ lightingRef, openBook, bookView, sim }) {
       const lamps2 = Boolean(o.geometry.attributes._vl_lamps2)
       const key = `${name}|${vertexLit}|${lamps2}`
       if (!materials.has(key)) {
-        materials.set(key, createOfficeMaterial(spec, shared, spec.map ? maps[ASSET_BASE + spec.map] : null, { vertexLit, lamps2 }))
+        materials.set(key, createOfficeMaterial(spec, shared, spec.map ? maps[assetUrl(spec.map)] : null, { vertexLit, lamps2 }))
       }
       o.material = materials.get(key)
       o.matrixAutoUpdate = false

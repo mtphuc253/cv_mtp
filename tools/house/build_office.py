@@ -9,6 +9,9 @@ mode 'bake':   bake lightmaps (day, night, one per lamp group; lighting only, no
                export office.glb (UV0 = texture coordinates, UV1 = lightmap) with named materials, the textures the
                page needs, and office.json (materials, lightmaps, screens, books, hotspots, walking data)
 
+Afterwards run tools/house/optimize_textures.py: the textures with an alpha input are written as PNG here, and the
+page ships them as WebP (and ASSET_VERSION in office-data.js goes up, the files being cached for a year).
+
 The page multiplies each surface's real texture by the lightmaps, so the textures stay sharp at any distance while
 the light is soft and physically baked (the same split games use).
 """
