@@ -1,6 +1,8 @@
 "use client"
 
 import dynamic from "next/dynamic"
+import { Component } from "react"
+import { HouseUnavailable } from "./house-unavailable"
 
 // three.js is only ever fetched on this route, and only in the browser.
 const HouseExperience = dynamic(() => import("./house-experience"), {
@@ -10,6 +12,37 @@ const HouseExperience = dynamic(() => import("./house-experience"), {
   ),
 })
 
+// Anything that throws while the room loads or renders (the renderer refusing to start, a model or texture that
+// fails to download, a chunk missing after a new deploy) ends here, on a page that explains itself, instead of the
+// framework's blank "Application error".
+class HouseBoundary extends Component {
+  state = { error: null }
+
+  static getDerivedStateFromError(error) {
+    return { error }
+  }
+
+  componentDidCatch(error) {
+    console.error("[house] the 3D office failed:", error)
+  }
+
+  render() {
+    const { error } = this.state
+    if (!error) return this.props.children
+    return (
+      <HouseUnavailable
+        reason="Something went wrong while setting up the office."
+        detail={String(error?.message ?? error)}
+        onReload={() => window.location.reload()}
+      />
+    )
+  }
+}
+
 export function HouseLoader() {
-  return <HouseExperience />
+  return (
+    <HouseBoundary>
+      <HouseExperience />
+    </HouseBoundary>
+  )
 }

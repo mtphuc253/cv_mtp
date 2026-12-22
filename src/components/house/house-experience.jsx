@@ -1,6 +1,5 @@
 "use client"
 
-import Link from "next/link"
 import { useCallback, useEffect, useRef, useState } from "react"
 import { Canvas } from "@react-three/fiber"
 import { useProgress } from "@react-three/drei"
@@ -9,13 +8,17 @@ import { HOTSPOT_BY_ID, LAMPS, mainHotspot } from "./office-data"
 import { DEFAULT_LIGHTING, MAX_STRENGTH, withLamp } from "./house-lighting"
 import { LightingPanel } from "./lighting-panel"
 import { HouseOverlay } from "./house-overlay"
+import { HouseUnavailable } from "./house-unavailable"
 import { amberButton, Kbd, pageOwnsKey } from "./house-ui"
 import HouseWorld, { FOV } from "./house-world"
 
+// three.js needs WebGL 2 (it dropped WebGL 1 in r163): a browser that only has WebGL 1 must not get a Canvas.
 function hasWebGL() {
   try {
-    const canvas = document.createElement("canvas")
-    return Boolean(canvas.getContext("webgl2") || canvas.getContext("webgl"))
+    const gl = document.createElement("canvas").getContext("webgl2")
+    // let go of the probe's context so it doesn't count against the browser's limit
+    gl?.getExtension("WEBGL_lose_context")?.loseContext()
+    return Boolean(gl)
   } catch {
     return false
   }
@@ -134,19 +137,8 @@ export default function HouseExperience() {
     return () => window.removeEventListener("keydown", onKeyDown)
   }, [focus, target, use])
 
-  if (webgl === false) {
-    return (
-      <div className="fixed inset-0 grid place-items-center bg-[#1b1b1f] p-6 text-center text-white">
-        <div className="max-w-sm">
-          <p className="text-lg font-medium">This browser can&apos;t show the 3D house.</p>
-          <p className="mt-2 text-sm text-white/60">WebGL is unavailable here. The PHUC AI chatbot has everything.</p>
-          <Link href="/" className="mt-4 inline-flex rounded-full bg-[#004a77] px-5 py-2.5 text-sm font-medium text-[#c2e7ff]">
-            Open the PHUC AI chatbot
-          </Link>
-        </div>
-      </div>
-    )
-  }
+  if (webgl === false) return <HouseUnavailable />
+
 
   const focusHotspot = focus ? HOTSPOT_BY_ID[focus] : null
   const first = view === "first"
