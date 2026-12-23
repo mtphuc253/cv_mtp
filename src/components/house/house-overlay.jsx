@@ -4,7 +4,7 @@ import Link from "next/link"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { ArrowLeft, ArrowUp, ChevronLeft, ChevronRight, Minus, Plus, Power, RotateCcw, X } from "lucide-react"
 import { HOTSPOT_BY_ID, HOTSPOTS, LAMPS } from "./office-data"
-import { topicById } from "@/data/topics"
+import { useEdition } from "@/components/edition/edition-context"
 import { MAX_STRENGTH } from "./house-lighting"
 import { SCREEN_SITES } from "./screen-sites"
 import { PaperBook } from "./paper-book"
@@ -112,6 +112,7 @@ function ScreenSite({ hotspot, screenView }) {
 // the E that opens it. Labels never cover each other: one that would is lifted above the other on a longer
 // stem (the one in reach stays put, then the lower ones on screen first).
 function HotspotLabels({ labelView, target, onFocus }) {
+  const { topicById } = useEdition()
   const refs = useRef({})
   const pills = useRef({})
   const lift = useRef({})
@@ -320,6 +321,7 @@ export function HouseOverlay({
   onResetView,
   onClose,
 }) {
+  const { chatPath } = useEdition()
   const targetHotspot = target ? HOTSPOT_BY_ID[target] : null
   const targetLamp = target ? LAMP_BY_ID[target] : null
   const lampState = targetLamp ? lighting.lamps[targetLamp.group] : null
@@ -333,7 +335,7 @@ export function HouseOverlay({
 
       {!focus && (
         <div className="absolute left-3 top-3 flex flex-wrap items-center gap-2">
-          <Link href="/" className={amberButton}>
+          <Link href={chatPath} className={amberButton}>
             <ArrowLeft className="size-3.5" />
             PHUC AI Chatbot
           </Link>
@@ -422,6 +424,7 @@ export function HouseOverlay({
 
 // Big round arrows on the sides: to the previous / next thing in the room, named on hover.
 function SideButton({ dir, hotspot, onStep }) {
+  const { topicById } = useEdition()
   const Icon = topicById[hotspot.topic]?.icon
   const Chevron = dir < 0 ? ChevronLeft : ChevronRight
   return (

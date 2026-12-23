@@ -32,24 +32,19 @@ import {
   Sparkles,
   X,
   Bot,
+  ClipboardCheck,
+  FileText,
+  Workflow,
 } from "lucide-react"
 import { CertificateBrowser } from "@/components/chat/certificate-browser"
 import { useChatEmbedded } from "@/components/chat/chat-embed"
 import { ProfileAvatar } from "@/components/chat/profile-avatar"
 import { TechChip } from "@/components/chat/tech-chip"
+import { useEdition } from "@/components/edition/edition-context"
 import { useSmoothText } from "@/hooks/use-smooth-text"
 import { cn } from "@/lib/utils"
 import { certificateImage } from "@/data/certificates"
-import {
-  education,
-  english,
-  experienceGroups,
-  experiences,
-  profile,
-  projects,
-  skillGroups,
-  softSkills,
-} from "@/data/profile"
+import { experienceGroups } from "@/data/profile"
 
 /* ---------- shared building blocks ---------- */
 
@@ -120,6 +115,7 @@ function PillLink({ href, icon: Icon, children, external, primary }) {
 }
 
 function SocialLinks() {
+  const { profile } = useEdition()
   const links = [
     { label: "GitHub", href: profile.socials.github, icon: Github },
     { label: "LinkedIn", href: profile.socials.linkedin, icon: Linkedin },
@@ -187,6 +183,7 @@ function Avatar() {
 }
 
 function AboutResponse() {
+  const { profile, areas } = useEdition()
   return (
     <div>
       <Reveal>
@@ -222,11 +219,7 @@ function AboutResponse() {
       </Reveal>
 
       <div className="mt-3 grid gap-3 sm:grid-cols-2">
-        {[
-          { title: "Front-end", icon: Globe, text: profile.frontend },
-          { title: "Back-end & Data", icon: Server, text: profile.backend },
-          { title: "AI & Automation", icon: Sparkles, text: profile.ai },
-        ].map(({ title, icon: Icon, text }, i) => (
+        {areas.map(({ title, icon: Icon, text }, i) => (
           <Reveal key={title} delay={0.16 + i * 0.08} className="sm:last:col-span-2">
             <Card className="h-full p-5">
               <div className="mb-2 flex items-center gap-2 font-semibold">
@@ -320,7 +313,17 @@ function TabTile({ tab, value, label, selected, onSelect }) {
   )
 }
 
-const GROUP_ICONS = { product: Package, design: Palette, ai: Bot, content: Megaphone, data: Database, seo: Search }
+const GROUP_ICONS = {
+  product: Package,
+  design: Palette,
+  ai: Bot,
+  content: Megaphone,
+  data: Database,
+  seo: Search,
+  flow: Workflow,
+  docs: FileText,
+  test: ClipboardCheck,
+}
 
 // Groups with a `metric` become tabs: the area and its number up front, what was built below.
 function ImpactTabs({ groups }) {
@@ -445,6 +448,7 @@ function ExperienceCard({ exp }) {
 }
 
 function ExperienceResponse() {
+  const { experiences } = useEdition()
   return (
     <div>
       <Reveal>
@@ -567,10 +571,11 @@ function ProjectCard({ project }) {
 }
 
 function ProjectsResponse() {
+  const { projects, copy } = useEdition()
   return (
     <div>
       <Reveal>
-        <Intro>{"Here are the highlight projects Phuc has worked on. Click a screenshot to enlarge it."}</Intro>
+        <Intro>{copy.projectsIntro}</Intro>
       </Reveal>
       <div className="space-y-3">
         {projects.map((project, i) => (
@@ -586,15 +591,16 @@ function ProjectsResponse() {
 /* ---------- Skills ---------- */
 
 function SkillsResponse() {
+  const { profile, skillGroups, softSkills, english, copy } = useEdition()
   return (
     <div>
       <Reveal>
-        <Intro>{"Here's Phuc's tech stack, grouped by area, plus how he likes to work."}</Intro>
+        <Intro>{copy.skillsIntro}</Intro>
       </Reveal>
 
       <Reveal delay={0.08}>
         <Card>
-          <h3 className="mb-4 text-lg font-bold">Tech stack</h3>
+          <h3 className="mb-4 text-lg font-bold">{copy.skillsHeading}</h3>
           <div className="space-y-4">
             {skillGroups.map((group) => (
               <div key={group.title}>
@@ -635,6 +641,7 @@ function SkillsResponse() {
 /* ---------- Education ---------- */
 
 function EducationResponse() {
+  const { education } = useEdition()
   return (
     <div>
       <Reveal>
@@ -689,6 +696,7 @@ function CertificatesResponse() {
 /* ---------- Contact ---------- */
 
 function ContactResponse() {
+  const { profile } = useEdition()
   return (
     <div>
       <Reveal>
@@ -709,9 +717,11 @@ function ContactResponse() {
             <PillLink href={`mailto:${profile.email}`} icon={Mail}>
               {profile.email}
             </PillLink>
-            <PillLink href={profile.cvUrl} icon={Download} external>
-              Download CV
-            </PillLink>
+            {profile.cvUrl && (
+              <PillLink href={profile.cvUrl} icon={Download} external>
+                Download CV
+              </PillLink>
+            )}
           </div>
           <div className="mt-5">
             <SocialLinks />

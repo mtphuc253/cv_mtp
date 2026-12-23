@@ -2,9 +2,10 @@
 
 import { motion } from "framer-motion"
 import { ChatComposer, ComposerHint } from "@/components/chat/chat-composer"
-import { suggestions } from "@/data/topics"
+import { useEdition } from "@/components/edition/edition-context"
 
 export function ChatHome({ onSend, onStop, streaming, onOpenTopic }) {
+  const { suggestions } = useEdition()
   return (
     <div className="flex flex-1 flex-col items-center justify-center overflow-y-auto px-4 pb-16">
       <motion.div

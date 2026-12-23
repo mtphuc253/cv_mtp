@@ -1,7 +1,7 @@
 "use client"
 
 import { useCallback, useEffect, useReducer, useRef } from "react"
-import { topicById, topics } from "@/data/topics"
+import { useEdition } from "@/components/edition/edition-context"
 
 export const MAX_INPUT = 500
 
@@ -14,7 +14,7 @@ const uid = (prefix) => `${prefix}-${Date.now().toString(36)}-${counter++}`
 // Anything the visitor types is appended to the active thread (or starts a new one).
 // `initialTopic` opens on that topic with its answer already shown (a screen in the 3D office); without it the
 // chat lands on the introduction ("Who is Phuc?"), and the empty home screen is only reached via "New chat".
-function createInitialState(initialTopic) {
+function createInitialState(initialTopic, topics) {
   const threads = {}
   for (const topic of topics) {
     threads[topic.id] = {
@@ -81,7 +81,7 @@ function reducer(state, action) {
 
 // Only text goes to the API. Rich topic answers are summarised as a one-liner;
 // Gemini already has the full CV in its system prompt.
-function toHistory(messages) {
+function toHistory(messages, topicById) {
   return messages.flatMap((m) => {
     if (m.role === "user") return [{ role: "user", content: m.content }]
     if (m.topic) return [{ role: "assistant", content: `(Showed the "${topicById[m.topic].title}" section of Phuc's portfolio.)` }]
@@ -91,7 +91,8 @@ function toHistory(messages) {
 }
 
 export function useChat(initialTopic) {
-  const [state, dispatch] = useReducer(reducer, initialTopic, createInitialState)
+  const { id: editionId, topics, topicById } = useEdition()
+  const [state, dispatch] = useReducer(reducer, undefined, () => createInitialState(initialTopic, topics))
   const stateRef = useRef(state)
   const abortRef = useRef(null)
 
@@ -114,7 +115,7 @@ export function useChat(initialTopic) {
     const existing = activeId ? threads[activeId] : null
     const threadId = existing ? existing.id : uid("chat")
     const messageId = uid("msg")
-    const history = [...toHistory(existing?.messages ?? []), { role: "user", content }]
+    const history = [...toHistory(existing?.messages ?? [], topicById), { role: "user", content }]
 
     dispatch({
       type: "START",
@@ -132,7 +133,7 @@ export function useChat(initialTopic) {
       const response = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ messages: history }),
+        body: JSON.stringify({ messages: history, edition: editionId }),
         signal: controller.signal,
       })
 
@@ -156,7 +157,7 @@ export function useChat(initialTopic) {
     } finally {
       abortRef.current = null
     }
-  }, [])
+  }, [editionId, topicById])
 
   const activeThread = state.activeId ? state.threads[state.activeId] : null
   const recentThreads = state.customIds.map((id) => state.threads[id])

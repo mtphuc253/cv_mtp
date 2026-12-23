@@ -78,7 +78,7 @@ export async function POST(request) {
     upstream = await openGemini({
       apiKeys,
       models: getModels(),
-      systemPrompt: buildSystemPrompt(),
+      systemPrompt: buildSystemPrompt(body?.edition),
       messages,
       signal: request.signal,
     })

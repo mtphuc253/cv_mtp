@@ -3,7 +3,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import Image from "next/image"
 import { BadgeCheck, ChevronLeft, ChevronRight, ExternalLink, GraduationCap, Maximize2 } from "lucide-react"
-import { certificateImage, certificateTracks, courseCount, plural, programmeCount, verifyUrl } from "@/data/certificates"
+import { useEdition } from "@/components/edition/edition-context"
+import { certificateImage, plural, verifyUrl } from "@/data/certificates"
 import { modalOpen, pageOwnsKey } from "@/lib/page-keys"
 import { cn } from "@/lib/utils"
 
@@ -71,6 +72,7 @@ const ROUND_BUTTON =
 // or up and down through the tracks). Otherwise only left and right, while focus is inside it.
 // `onOpen(item)` enlarges the certificate on show.
 export function CertificateBrowser({ keyboard = false, onOpen }) {
+  const { tracks: certificateTracks, courseCount, programmeCount } = useEdition().certificates
   const [trackIndex, setTrackIndex] = useState(0)
   const [itemIndex, setItemIndex] = useState(0)
   const track = certificateTracks[trackIndex]
@@ -126,10 +128,12 @@ export function CertificateBrowser({ keyboard = false, onOpen }) {
       onKeyDown={keyboard ? undefined : (e) => press(e.code, true) && e.preventDefault()}
     >
       <div className="flex flex-wrap items-center gap-2 text-[13px]">
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-secondary px-3 py-1.5">
-          <BadgeCheck className="size-4 text-[#a8c7fa]" />
-          {plural(programmeCount, "programme certificate")}
-        </span>
+        {programmeCount > 0 && (
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-secondary px-3 py-1.5">
+            <BadgeCheck className="size-4 text-[#a8c7fa]" />
+            {plural(programmeCount, "programme certificate")}
+          </span>
+        )}
         <span className="inline-flex items-center gap-1.5 rounded-full bg-secondary px-3 py-1.5">
           <GraduationCap className="size-4 text-[#a8c7fa]" />
           {plural(courseCount, "course")}

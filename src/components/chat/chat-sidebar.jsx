@@ -19,8 +19,7 @@ import {
 import { useChatEmbedded } from "@/components/chat/chat-embed"
 import { Logo } from "@/components/chat/logo"
 import { ProfileMenu } from "@/components/chat/profile-menu"
-import { profile } from "@/data/profile"
-import { topics } from "@/data/topics"
+import { useEdition } from "@/components/edition/edition-context"
 import { cn } from "@/lib/utils"
 
 const SECTION_LABEL = "px-3.5 text-sm font-medium text-muted-foreground"
@@ -73,6 +72,7 @@ function NavItem({ active, icon: Icon, onClick, href, external, children }) {
 // `collapsible`: "offcanvas" slides off the page's side; "none" is a plain column, for the chat on a screen.
 export function ChatSidebar({ activeId, recentThreads, onNewChat, onOpenThread, collapsible = "offcanvas" }) {
   const { isMobile, setOpenMobile } = useSidebar()
+  const { profile, topics } = useEdition()
 
   // On mobile the sidebar is a drawer: close it once a choice is made.
   const choose = (action) => () => {
@@ -144,9 +144,11 @@ export function ChatSidebar({ activeId, recentThreads, onNewChat, onOpenThread, 
           <SidebarGroupLabel className={SECTION_LABEL}>Links</SidebarGroupLabel>
           <SidebarGroupContent className="mt-1">
             <SidebarMenu className="gap-0.5">
-              <NavItem icon={Download} href={profile.cvUrl}>
-                Download CV
-              </NavItem>
+              {profile.cvUrl && (
+                <NavItem icon={Download} href={profile.cvUrl}>
+                  Download CV
+                </NavItem>
+              )}
               <NavItem icon={Github} href={profile.socials.github} external>
                 GitHub
               </NavItem>

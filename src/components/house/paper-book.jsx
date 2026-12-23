@@ -1,13 +1,11 @@
 "use client"
 
-import { useCallback, useEffect, useRef, useState } from "react"
+import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import Image from "next/image"
 import {
   Award,
   BadgeCheck,
-  Bot,
   Brain,
-  Briefcase,
   CalendarDays,
   ChevronLeft,
   ChevronRight,
@@ -22,19 +20,16 @@ import {
   Mail,
   MapPin,
   Medal,
-  Monitor,
   Phone,
   Quote,
-  Server,
   Sparkles,
   Trophy,
   Tv,
   Wrench,
 } from "lucide-react"
 import { TechIcon } from "@/components/chat/tech-chip"
-import { certificateCount, certificateTracks, courseCount, plural, programmeCount } from "@/data/certificates"
-import { education, english, profile, projects, softSkills } from "@/data/profile"
-import { stackGroups, toolCount } from "@/data/stack"
+import { useEdition } from "@/components/edition/edition-context"
+import { plural } from "@/data/certificates"
 import { Monogram } from "./monogram"
 import { pageOwnsKey } from "./house-ui"
 
@@ -170,18 +165,22 @@ function LinkRow({ href, icon: Icon, ink, children, external = true }) {
   )
 }
 
-const tools = (...names) => (
+// A tool is its name (the logo is found by name) or { name, icon } for one without a logo.
+const toolItem = (t) => (typeof t === "string" ? { name: t } : t)
+
+const tools = (names) => (
   <div className="mt-3 flex gap-1.5">
-    {names.map((n) => (
-      <LogoTile key={n} name={n} size="size-8" icon="size-4" />
+    {names.map(toolItem).map((t) => (
+      <LogoTile key={t.name} name={t.name} Icon={t.icon} size="size-8" icon="size-4" />
     ))}
   </div>
 )
 
 // ----------------------------------------------------------------------------------------------- books
 
-const ABOUT = (() => {
+const makeAbout = ({ profile, copy, softSkills }) => {
   const ink = INK.about
+  const [front, back, ai] = copy.aboutSections
   return [
     [
       <div key="a1" className="flex h-full flex-col items-center justify-center text-center">
@@ -199,11 +198,7 @@ const ABOUT = (() => {
           {profile.location}
         </p>
         <div className="mt-6 flex gap-2">
-          {[
-            [Briefcase, "3 years shipping"],
-            [Layers, "Full-stack"],
-            [Sparkles, "AI-first"],
-          ].map(([Icon, label]) => (
+          {copy.aboutPills.map(([Icon, label]) => (
             <span key={label} className="inline-flex items-center gap-1.5 rounded-full border border-[#dcd2bf] bg-white/70 px-2.5 py-1 text-[11.5px] font-medium text-[#4a4236]">
               <Icon className="size-3.5" style={{ color: ink }} />
               {label}
@@ -224,16 +219,12 @@ const ABOUT = (() => {
         <DropCap ink={ink}>{profile.summary}</DropCap>
         <p className="mt-5 text-[10px] font-semibold uppercase tracking-[0.24em] text-[#9a8f7d]">At a glance</p>
         <ul className="mt-2 divide-y divide-[#eae2d3] rounded-xl border border-[#e7dfcf] bg-white/70">
-          {[
-            [Monitor, "Front-end", ["ReactJS", "Next.js", "TypeScript"]],
-            [Server, "Back-end & data", ["Node.js", "Python", "PostgreSQL"]],
-            [Bot, "AI & automation", ["OpenAI API", "Claude", "MCP"]],
-          ].map(([Icon, label, names]) => (
+          {copy.aboutGlance.map(([Icon, label, names]) => (
             <li key={label} className="flex items-center gap-3 px-3 py-2">
               <Icon className="size-4 shrink-0" style={{ color: ink }} />
               <span className="flex-1 text-[13.5px] font-semibold text-[#2a241d]">{label}</span>
-              {names.map((n) => (
-                <LogoTile key={n} name={n} size="size-7" icon="size-3.5" />
+              {names.map(toolItem).map((t) => (
+                <LogoTile key={t.name} name={t.name} Icon={t.icon} size="size-7" icon="size-3.5" />
               ))}
             </li>
           ))}
@@ -245,20 +236,20 @@ const ABOUT = (() => {
         <Running icon={Sparkles} ink={ink}>
           About me
         </Running>
-        <Section icon={Monitor} ink={ink} title="On the front end" />
-        <P>{profile.frontend}</P>
-        {tools("ReactJS", "Next.js", "TypeScript", "TanStack Query", "Zustand", "Astro")}
-        <Section icon={Server} ink={ink} title="On the back end" />
-        <P>{profile.backend}</P>
-        {tools("Node.js", "Express.js", "Python", "JWT", "PostgreSQL", "Redis")}
+        <Section icon={front.icon} ink={ink} title={front.title} />
+        <P>{front.text}</P>
+        {tools(front.tools)}
+        <Section icon={back.icon} ink={ink} title={back.title} />
+        <P>{back.text}</P>
+        {tools(back.tools)}
       </div>,
       <div key="a4">
         <Running icon={Sparkles} ink={ink}>
           About me
         </Running>
-        <Section icon={Bot} ink={ink} title="With AI" />
-        <P>{profile.ai}</P>
-        {tools("OpenAI API", "Gemini", "Claude", "MCP", "Claude Code")}
+        <Section icon={ai.icon} ink={ink} title={ai.title} />
+        <P>{ai.text}</P>
+        {tools(ai.tools)}
         <Section icon={Brain} ink={ink} title="How I work" />
         <IconList
           ink={ink}
@@ -268,24 +259,22 @@ const ABOUT = (() => {
             [GitBranch, softSkills[2]],
           ]}
         />
-        <LinkRow href={profile.cvUrl} icon={Download} ink={ink}>
-          Download my résumé (PDF)
-        </LinkRow>
+        {profile.cvUrl && (
+          <LinkRow href={profile.cvUrl} icon={Download} ink={ink}>
+            Download my résumé (PDF)
+          </LinkRow>
+        )}
       </div>,
     ],
   ]
-})()
+}
 
 // One leaf a group of tools (src/data/stack.js), after an opener with the contents; the book always ends on a
 // full spread, so an odd page count gets a closing endpaper.
-const SKILLS = (() => {
+const makeSkills = ({ copy, stack, softSkills, english, certificates }) => {
   const ink = INK.skills
-  const extras = [
-    { name: "Git", note: "Version control" },
-    { name: "Cloudinary", note: "Media" },
-    { name: "Lefthook", note: "Git hooks", icon: GitBranch },
-    { name: "AI-assisted development", note: "Every day" },
-  ]
+  const { groups: stackGroups, toolCount } = stack
+  const extras = copy.stackExtras
   const groupPage = (g) => (
     <div key={g.id}>
       <Running icon={Wrench} ink={ink}>
@@ -308,7 +297,7 @@ const SKILLS = (() => {
       <Chapter number="II" ink={ink}>
         The toolbox
       </Chapter>
-      <DropCap ink={ink}>{`These ${toolCount + extras.length} tools ship web products end to end: the interface, the data and the AI behind it.`}</DropCap>
+      <DropCap ink={ink}>{copy.skillsOpener(toolCount + extras.length)}</DropCap>
       <p className="mt-5 text-[10px] font-semibold uppercase tracking-[0.24em] text-[#9a8f7d]">Contents</p>
       <ol className="mt-2 space-y-1.5">
         {contents.map(([Icon, title, area], i) => (
@@ -350,10 +339,7 @@ const SKILLS = (() => {
       <Section icon={Languages} ink={ink} title={english.title} />
       <P>{english.points[0]}</P>
       <Section icon={Award} ink={ink} title="Always learning" />
-      <P>
-        {certificateCount} certificates on Coursera, from UX research and design to project management, software development
-        processes and academic writing.
-      </P>
+      <P>{copy.learning(certificates.certificateCount)}</P>
       <div className="mt-4 flex items-center gap-3 rounded-xl border border-dashed border-[#cdbf9f] bg-[#f8f3e8] px-3.5 py-3 text-[13px] text-[#5c5346]">
         <Tv className="size-5 shrink-0" style={{ color: ink }} />
         Every certificate is on the TV in the corner of the room.
@@ -370,12 +356,12 @@ const SKILLS = (() => {
   const spreads = []
   for (let i = 0; i < pages.length; i += 2) spreads.push([pages[i], pages[i + 1]])
   return spreads
-})()
+}
 
-const capstone = projects.find((p) => p.capstone)
-
-const EDUCATION = (() => {
+const makeEducation = ({ education, projects, certificates }) => {
   const ink = INK.education
+  const { tracks: certificateTracks, programmeCount, courseCount } = certificates
+  const capstone = projects.find((p) => p.capstone)
   const programmes = certificateTracks.filter((t) => t.kind)
   const others = certificateTracks.filter((t) => !t.kind)
   const track = (t) => {
@@ -453,11 +439,15 @@ const EDUCATION = (() => {
           Always learning
         </Chapter>
         <P>
-          {plural(programmeCount, "programme certificate")} and {plural(courseCount, "course certificate")} from Coursera, earned
-          alongside university.
+          {programmeCount > 0 && `${plural(programmeCount, "programme certificate")} and `}
+          {plural(courseCount, "course certificate")} from Coursera, earned alongside university.
         </P>
-        <Section icon={BadgeCheck} ink={ink} title={programmes.length === 1 ? "Programme completed" : "Programmes completed"} />
-        <ul className="mt-3 space-y-2">{programmes.map(track)}</ul>
+        {programmes.length > 0 && (
+          <>
+            <Section icon={BadgeCheck} ink={ink} title={programmes.length === 1 ? "Programme completed" : "Programmes completed"} />
+            <ul className="mt-3 space-y-2">{programmes.map(track)}</ul>
+          </>
+        )}
       </div>,
       <div key="e4">
         <Running icon={GraduationCap} ink={ink}>
@@ -472,9 +462,9 @@ const EDUCATION = (() => {
       </div>,
     ],
   ]
-})()
+}
 
-const CONTACT = (() => {
+const makeContact = ({ profile }) => {
   const ink = INK.contact
   return [
     [
@@ -532,9 +522,11 @@ const CONTACT = (() => {
         <LinkRow href={profile.socials.facebook} icon={Facebook} ink={ink}>
           Facebook
         </LinkRow>
-        <LinkRow href={profile.cvUrl} icon={Download} ink={ink}>
-          Download my résumé (PDF)
-        </LinkRow>
+        {profile.cvUrl && (
+          <LinkRow href={profile.cvUrl} icon={Download} ink={ink}>
+            Download my résumé (PDF)
+          </LinkRow>
+        )}
         <div className="mt-6 space-y-5" aria-hidden>
           <div className="h-px bg-[#d9cdb6]" />
           <div className="h-px bg-[#d9cdb6]" />
@@ -545,9 +537,15 @@ const CONTACT = (() => {
       </div>,
     ],
   ]
-})()
+}
 
-export const BOOK_PAGES = { about: ABOUT, skills: SKILLS, education: EDUCATION, contact: CONTACT }
+// The pages of each book, for the edition the room shows.
+const bookPages = (edition) => ({
+  about: makeAbout(edition),
+  skills: makeSkills(edition),
+  education: makeEducation(edition),
+  contact: makeContact(edition),
+})
 
 // ------------------------------------------------------------------------------------------------ paper
 
@@ -568,7 +566,8 @@ function Page({ side, number, children }) {
 }
 
 export function PaperBook({ topic, bookView, onClose }) {
-  const spreads = BOOK_PAGES[topic] ?? []
+  const edition = useEdition()
+  const spreads = useMemo(() => bookPages(edition)[topic] ?? [], [edition, topic])
   const box = useRef(null)
   const inner = useRef(null)
   const [ready, setReady] = useState(false)

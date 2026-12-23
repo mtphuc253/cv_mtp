@@ -3,7 +3,7 @@
 import { useEffect, useMemo } from "react"
 import { useFrame } from "@react-three/fiber"
 import { AdditiveBlending, BufferAttribute, BufferGeometry, CanvasTexture, Mesh, ShaderMaterial, SRGBColorSpace, Vector3 } from "three"
-import { certificateCount } from "@/data/certificates"
+import { useEdition } from "@/components/edition/edition-context"
 import { HOTSPOTS } from "./office-data"
 import { groundAt } from "./house-physics"
 
@@ -355,15 +355,18 @@ function chatTexture(topic, aspect) {
 
 // The standby page a screen wakes to when the mochi walks up: the mark, what the screen holds, a loading track
 // (the shader runs the bar along it), log lines (the shader types them in) and the hint to press E.
-const STANDBY = {
+const standbyInfo = (edition) => ({
   experience: { title: "Experience", lines: ["loading work history", "laying out the timeline", "ready"] },
-  projects: { title: "Projects", lines: ["loading personal projects", "drawing the cards", "ready"] },
-  certificates: { title: "Certificates", lines: ["loading certificates", `${certificateCount} from Coursera`, "ready"] },
-}
+  projects: { title: "Projects", lines: [edition.copy.projectsLoading, "drawing the cards", "ready"] },
+  certificates: {
+    title: "Certificates",
+    lines: ["loading certificates", `${edition.certificates.certificateCount} from Coursera`, "ready"],
+  },
+})
 
-function standbyTexture(topic, aspect) {
+function standbyTexture(topic, aspect, edition) {
   const h = Math.round(SITE_W / aspect)
-  const info = STANDBY[topic] ?? { title: topic, lines: ["loading", "ready"] }
+  const info = standbyInfo(edition)[topic] ?? { title: topic, lines: ["loading", "ready"] }
   return canvasTexture(SITE_W, h, (ctx, w) => {
     const g = ctx.createRadialGradient(w / 2, h * 0.38, 10, w / 2, h * 0.45, w * 0.62)
     g.addColorStop(0, "#1d2a44")
@@ -479,6 +482,7 @@ function glowMaterial(fragmentShader, extra = {}) {
 }
 
 export function ScreenPower({ focusId, screenView, sim }) {
+  const edition = useEdition()
   const shared = useMemo(() => ({ boot: bootTexture() }), [])
   const screens = useMemo(
     () =>
@@ -486,7 +490,7 @@ export function ScreenPower({ focusId, screenView, sim }) {
         const tv = h.id.startsWith("tv")
         const { geometry, aspect } = glassGeometry(h.corners)
         const page = chatTexture(h.topic, aspect)
-        const standby = standbyTexture(h.topic, aspect)
+        const standby = standbyTexture(h.topic, aspect, edition)
         const material = new ShaderMaterial({
           uniforms: {
             uBoot: { value: shared.boot },
@@ -515,7 +519,7 @@ export function ScreenPower({ focusId, screenView, sim }) {
         const centre = h.pos
         return { id: h.id, tv, mesh, halo, spill, page, standby, centre, t: 0, wake: 0, hl: 0, since: 0, warm: 0 }
       }),
-    [shared],
+    [shared, edition],
   )
   useEffect(
     () => () => {

@@ -3,24 +3,24 @@
 import * as Menu from "@radix-ui/react-dropdown-menu"
 import { ChevronsUpDown, Facebook, Github, Linkedin, Mail, MapPin, Phone } from "lucide-react"
 import { ProfileAvatar } from "@/components/chat/profile-avatar"
-import { profile } from "@/data/profile"
+import { useEdition } from "@/components/edition/edition-context"
 
 const ROW = "flex items-center gap-3 rounded-lg px-3 py-2.5 text-[15px] outline-none"
 const LINK_ROW = `${ROW} cursor-pointer data-[highlighted]:bg-white/[0.08]`
 
-const links = [
-  { label: profile.phone, href: profile.phoneHref, icon: Phone },
-  { label: profile.email, href: `mailto:${profile.email}`, icon: Mail },
-]
-
-const socials = [
-  { label: "GitHub", href: profile.socials.github, icon: Github },
-  { label: "LinkedIn", href: profile.socials.linkedin, icon: Linkedin },
-  { label: "Facebook", href: profile.socials.facebook, icon: Facebook },
-]
-
 // Replaces ChatGPT's account button: Phuc's name + role, opening his basic info.
 export function ProfileMenu() {
+  const { profile } = useEdition()
+  const links = [
+    { label: profile.phone, href: profile.phoneHref, icon: Phone },
+    { label: profile.email, href: `mailto:${profile.email}`, icon: Mail },
+  ]
+  const socials = [
+    { label: "GitHub", href: profile.socials.github, icon: Github },
+    { label: "LinkedIn", href: profile.socials.linkedin, icon: Linkedin },
+    { label: "Facebook", href: profile.socials.facebook, icon: Facebook },
+  ]
+
   return (
     <Menu.Root>
       <Menu.Trigger asChild>

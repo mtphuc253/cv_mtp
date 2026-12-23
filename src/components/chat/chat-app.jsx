@@ -10,15 +10,15 @@ import { ChatHome } from "@/components/chat/chat-home"
 import { ChatSidebar } from "@/components/chat/chat-sidebar"
 import { ChatThread } from "@/components/chat/chat-thread"
 import { Logo } from "@/components/chat/logo"
+import { EditionProvider, useEdition } from "@/components/edition/edition-context"
 import { SidebarInset, SidebarProvider, SidebarTrigger, useSidebar } from "@/components/ui/sidebar"
-import { profile } from "@/data/profile"
-import { topics } from "@/data/topics"
 import { useChat } from "@/hooks/use-chat"
 import { modalOpen, pageOwnsKey, sideStep } from "@/lib/page-keys"
 import { cn } from "@/lib/utils"
 
 function ChatHeader({ embedded }) {
   const { open, isMobile } = useSidebar()
+  const { profile, housePath } = useEdition()
   const sidebarHidden = isMobile || !open
 
   return (
@@ -35,7 +35,7 @@ function ChatHeader({ embedded }) {
       {/* the same portfolio as a 3D office you walk round (not on a screen that is already in it) */}
       {!embedded && (
         <Link
-          href="/house"
+          href={housePath}
           aria-label="3D office"
           className="ml-auto inline-flex h-10 items-center gap-2 rounded-full border border-white/15 px-4 text-sm font-medium text-foreground transition-colors hover:bg-white/10"
         >
@@ -43,19 +43,21 @@ function ChatHeader({ embedded }) {
           <span className="hidden sm:inline">3D office</span>
         </Link>
       )}
-      {/* Same pill Gemini uses for its "Sign in" button. */}
-      <a
-        href={profile.cvUrl}
-        target="_blank"
-        rel="noopener noreferrer"
-        className={cn(
-          "inline-flex h-10 items-center gap-2 rounded-full bg-[#004a77] px-5 text-sm font-medium text-[#c2e7ff] transition-colors hover:bg-[#005a92]",
-          embedded && "ml-auto",
-        )}
-      >
-        <Download className="size-4" />
-        Download CV
-      </a>
+      {/* Same pill Gemini uses for its "Sign in" button. An edition without a résumé PDF has no button. */}
+      {profile.cvUrl && (
+        <a
+          href={profile.cvUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className={cn(
+            "inline-flex h-10 items-center gap-2 rounded-full bg-[#004a77] px-5 text-sm font-medium text-[#c2e7ff] transition-colors hover:bg-[#005a92]",
+            embedded && "ml-auto",
+          )}
+        >
+          <Download className="size-4" />
+          Download CV
+        </a>
+      )}
     </header>
   )
 }
@@ -63,6 +65,7 @@ function ChatHeader({ embedded }) {
 // On a screen in the 3D office, A / D or the arrows open the previous / next topic in the sidebar, like a
 // remote. Certificates keeps them for its own certificates (certificate-browser.jsx).
 function useTopicKeys(enabled, activeId, openThread) {
+  const { topics } = useEdition()
   useEffect(() => {
     if (!enabled) return
     const onKey = (e) => {
@@ -77,7 +80,7 @@ function useTopicKeys(enabled, activeId, openThread) {
     }
     window.addEventListener("keydown", onKey)
     return () => window.removeEventListener("keydown", onKey)
-  }, [enabled, activeId, openThread])
+  }, [enabled, activeId, openThread, topics])
 }
 
 function ChatLayout({ chat, embedded }) {
@@ -132,9 +135,7 @@ function ChatLayout({ chat, embedded }) {
   )
 }
 
-// The chat. `embedded`: it runs inside a screen of the 3D office (/house), filling its box rather than the window,
-// opened on `initialTopic`.
-export function ChatApp({ embedded = false, initialTopic }) {
+function ChatBody({ embedded, initialTopic }) {
   const chat = useChat(initialTopic)
 
   return (
@@ -145,5 +146,17 @@ export function ChatApp({ embedded = false, initialTopic }) {
         </SidebarProvider>
       </MotionConfig>
     </ChatEmbedContext.Provider>
+  )
+}
+
+// The chat. `embedded`: it runs inside a screen of the 3D office (/house), filling its box rather than the window,
+// opened on `initialTopic`. `edition` picks the telling of the CV it shows ("ba" for /ba); on a screen of the 3D
+// office it is left out and the room's edition applies.
+export function ChatApp({ embedded = false, initialTopic, edition }) {
+  const inherited = useEdition()
+  return (
+    <EditionProvider id={edition ?? inherited.id}>
+      <ChatBody embedded={embedded} initialTopic={initialTopic} />
+    </EditionProvider>
   )
 }

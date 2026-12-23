@@ -2,6 +2,7 @@
 
 import dynamic from "next/dynamic"
 import { Component } from "react"
+import { EditionProvider } from "@/components/edition/edition-context"
 import { HouseUnavailable } from "./house-unavailable"
 
 // three.js is only ever fetched on this route, and only in the browser.
@@ -39,10 +40,14 @@ class HouseBoundary extends Component {
   }
 }
 
-export function HouseLoader() {
+// `edition` is the telling of the CV the room's screens and books show ("ba" for /ba-3d). The provider sits outside
+// the error boundary so the fallback page also links back to the right chatbot.
+export function HouseLoader({ edition }) {
   return (
-    <HouseBoundary>
-      <HouseExperience />
-    </HouseBoundary>
+    <EditionProvider id={edition}>
+      <HouseBoundary>
+        <HouseExperience />
+      </HouseBoundary>
+    </EditionProvider>
   )
 }
