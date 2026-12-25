@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react"
 import { ClipboardCopy, ClipboardPaste, Copy, Download, FilePlus2, FileUp, Printer, Sparkles, Trash2 } from "lucide-react"
 import { CvDocument } from "@/components/cv/cv-document"
 import { IconButton } from "@/components/cv/cv-controls"
+import { CvReferences } from "@/components/cv/cv-references"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet"
@@ -216,6 +217,7 @@ export function CvLibrary({ open, onOpenChange, docs, activeId, actions }) {
               onPdf={() => actions.downloadPdf(doc.id)}
             />
           ))}
+          <CvReferences />
         </div>
       </SheetContent>
     </Sheet>
