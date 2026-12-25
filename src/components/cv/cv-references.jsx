@@ -3,21 +3,36 @@
 import { ChevronRight } from "lucide-react"
 import { CV_REFERENCES } from "@/lib/cv-references"
 
-// Tucked at the bottom of "My CVs" and closed until asked for.
+// A native disclosure, closed until asked for. `group/x` names keep a nested arrow from turning with its parent.
+function Dropdown({ label, arrow, className, children }) {
+  return (
+    <details className={className}>
+      <summary className="flex cursor-pointer list-none items-center gap-1 py-1 hover:text-foreground [&::-webkit-details-marker]:hidden">
+        <ChevronRight className={`size-3.5 transition-transform ${arrow}`} />
+        {label}
+      </summary>
+      {children}
+    </details>
+  )
+}
+
+// Tucked at the bottom of "My CVs": one dropdown for the section, one for each role inside it.
 export function CvReferences() {
   return (
-    <details className="group text-xs text-muted-foreground">
-      <summary className="flex cursor-pointer list-none items-center gap-1 py-1 hover:text-foreground [&::-webkit-details-marker]:hidden">
-        <ChevronRight className="size-3.5 transition-transform group-open:rotate-90" />
-        Reference CVs
-      </summary>
-      <div className="grid gap-3 pt-2">
+    <Dropdown label="Reference CVs" arrow="group-open/refs:rotate-90" className="group/refs text-xs text-muted-foreground">
+      <div className="grid gap-1 pt-1 pl-4">
         {CV_REFERENCES.map(({ role, links }) => (
-          <section key={role}>
-            <h3 className="font-medium text-foreground">
-              {role} <span className="font-normal text-muted-foreground">({links.length})</span>
-            </h3>
-            <ul className="mt-1.5 grid gap-1.5">
+          <Dropdown
+            key={role}
+            className="group/role"
+            arrow="group-open/role:rotate-90"
+            label={
+              <>
+                <span className="font-medium text-foreground">{role}</span> ({links.length})
+              </>
+            }
+          >
+            <ul className="grid gap-1.5 py-1 pl-[18px]">
               {links.map(({ name, url, note }) => (
                 <li key={url}>
                   <a href={url} target="_blank" rel="noopener noreferrer" className="text-brand-ink underline underline-offset-2">
@@ -27,9 +42,9 @@ export function CvReferences() {
                 </li>
               ))}
             </ul>
-          </section>
+          </Dropdown>
         ))}
       </div>
-    </details>
+    </Dropdown>
   )
 }
