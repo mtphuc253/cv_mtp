@@ -9,7 +9,6 @@ import {
   Layers,
   ListChecks,
   MessagesSquare,
-  Monitor,
   Network,
   Palette,
   PenTool,
@@ -70,8 +69,6 @@ export const stackGroups = [
       { name: "Confluence", note: "Documentation", icon: FileText },
       { name: "Asana", note: "Task tracking", icon: ClipboardList },
       { name: "Miro", note: "Whiteboards", icon: Boxes },
-      { name: "Git", note: "Version control" },
-      { name: "GitHub Actions", note: "CI checks", icon: Workflow },
     ],
   },
   {
@@ -82,6 +79,7 @@ export const stackGroups = [
     items: [
       { name: "SQL", note: "Funnel analysis", icon: Database },
       { name: "PostgreSQL", note: "Relational data" },
+      { name: "RESTful API", note: "API contracts" },
       { name: "Excel", note: "Analysis, models", icon: Table },
       { name: "Power BI", note: "Dashboards", icon: ChartColumn },
       { name: "Python", note: "Data and automation" },
@@ -96,27 +94,12 @@ export const stackGroups = [
     icon: Sparkles,
     items: [
       { name: "Claude", note: "Analysis, writing" },
-      { name: "Claude Code", note: "Agentic coding" },
+      { name: "Claude Code", note: "Agentic workflows" },
       { name: "Gemini API", note: "LLM pipelines" },
       { name: "OpenAI API", note: "GPT models" },
       { name: "Prompt engineering", note: "Prompt design" },
       { name: "MCP servers", note: "Model Context Protocol" },
       { name: "AI agents", note: "Tools and memory" },
-    ],
-  },
-  {
-    id: "ba-build",
-    area: "Build",
-    title: "Building what I specify",
-    icon: Monitor,
-    items: [
-      { name: "ReactJS", note: "Component UI" },
-      { name: "Next.js", note: "App Router, SSR" },
-      { name: "TypeScript", note: "Typed code" },
-      { name: "Node.js", note: "JavaScript runtime" },
-      { name: "Express.js", note: "HTTP APIs" },
-      { name: "RESTful API", note: "API design" },
-      { name: "Vitest", note: "Unit tests", icon: FlaskConical },
     ],
   },
 ]

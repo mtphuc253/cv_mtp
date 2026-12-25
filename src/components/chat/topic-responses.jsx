@@ -327,6 +327,7 @@ const GROUP_ICONS = {
 
 // Groups with a `metric` become tabs: the area and its number up front, what was built below.
 function ImpactTabs({ groups }) {
+  const { copy } = useEdition()
   const [active, setActive] = useState(0)
   const group = groups[active]
   const GroupIcon = GROUP_ICONS[group.icon] ?? Sparkles
@@ -334,7 +335,7 @@ function ImpactTabs({ groups }) {
     <div>
       <div className="mb-2.5 flex items-center gap-1.5 text-xs text-white/70">
         <MousePointerClick className="size-3.5 text-[#a8c7fa]" />
-        Select an area to see what was built there
+        {copy.experienceHint}
       </div>
       <div role="tablist" className="grid grid-cols-2 gap-2 sm:auto-cols-fr sm:grid-flow-col">
         {groups.map((g, i) => (

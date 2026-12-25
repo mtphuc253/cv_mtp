@@ -10,7 +10,7 @@ export const topics = [
     icon: BriefcaseBusiness,
     question: "Tell me about Phuc's business analysis experience.",
   },
-  { id: "projects", title: "Highlight projects", icon: FolderGit2, question: "What has Phuc analysed and built?" },
+  { id: "projects", title: "Highlight projects", icon: FolderGit2, question: "What projects has Phuc worked on?" },
   { id: "skills", title: "BA skills & tools", icon: Wrench, question: "What BA skills and tools does Phuc have?" },
   { id: "education", title: "Education", icon: GraduationCap, question: "Where did Phuc study?" },
   { id: "certificates", title: "Certificates", icon: Award, question: "Does Phuc have any certificates?" },

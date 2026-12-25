@@ -63,6 +63,7 @@ const dev = {
   stack: { groups: stackGroups, toolCount },
   promptNote: "",
   copy: {
+    experienceHint: "Select an area to see what was built there",
     skillsIntro: "Here's Phuc's tech stack, grouped by area, plus how he likes to work.",
     skillsHeading: "Tech stack",
     projectsIntro: "Here are the highlight projects Phuc has worked on. Click a screenshot to enlarge it.",
@@ -116,11 +117,12 @@ const ba = {
   certificates: certificateSet(baTracks),
   stack: { groups: baStack.stackGroups, toolCount: baStack.toolCount },
   promptNote:
-    "This is the Business Analyst edition of the portfolio. Phuc has about 2 years of BA work (September 2024 to now): at Freshdi he is the analyst and the frontend developer of the same features, and at HUNGPHUC he was the only BA and developer. He has not held a title of pure full-time Business Analyst. The profile shows no banking, finance or insurance domain experience and no BA certification (such as CBAP or CCBA): say so plainly if asked, and point to the money-related flows he specified at Freshdi (membership plans, payments, trust scores) only as far as the profile states them.",
+    "This is the Business Analyst edition of the portfolio. Present Phuc as a Business Analyst, with about 2 years of BA work (September 2024 to now) at Freshdi and at HUNGPHUC, and do not bring up development work on your own. If a visitor asks directly whether he codes or has worked as a developer, or whether he was a full-time Business Analyst, answer truthfully: he did the analysis alongside front-end development at Freshdi, and was both the only analyst and the only developer at HUNGPHUC. The profile shows no banking, finance or insurance domain experience and no BA certification (such as CBAP or CCBA): say so plainly if asked, and point to the money-related flows he specified at Freshdi (membership plans, payments, trust scores) only as far as the profile states them.",
   copy: {
+    experienceHint: "Select an area to see the work in it",
     skillsIntro: "Here are Phuc's analysis skills and tools, grouped by area, plus how he likes to work.",
     skillsHeading: "Skills & tools",
-    projectsIntro: "Here are the projects Phuc has analysed and built. Click a screenshot to enlarge it.",
+    projectsIntro: "Here are the projects Phuc has worked on. Click a screenshot to enlarge it.",
     projectsLoading: "loading case studies",
     aboutPills: [
       [Briefcase, "2+ years as BA"],

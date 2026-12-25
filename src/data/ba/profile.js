@@ -8,7 +8,8 @@ import {
 
 // The Business Analyst edition of the CV (served at /ba and /ba-3d). Same person, same jobs and the same numbers as
 // the main CV in profile.js, told from the analyst's side: what was specified, modelled, tested and measured.
-// Contact details, photo, education and the FPT internship are shared with the main CV, so they never drift apart.
+// Contact details, photo and education are shared with the main CV, so they never drift apart. This edition shows the
+// analyst's roles only: no developer or front-end titles, and the front-end internship stays on the main CV.
 // Every figure here also appears in the main CV or in the BA CVs; nothing new is claimed.
 //
 // Same shapes as profile.js, so the chat and the 3D office render either one the same way. `cvUrl` is left out
@@ -19,7 +20,7 @@ export const profile = {
   role: "Business Analyst",
   cvUrl: null,
   summary:
-    "Business Analyst with 2+ years of experience in requirements, process modeling and documentation, working as analyst and developer on a B2B marketplace (Freshdi) and as the sole BA and developer at HUNGPHUC. Writes specifications and user stories with acceptance criteria, models flows with BPMN and UML, runs UAT and decides with data. Works AI-first every day.",
+    "Business Analyst with 2+ years of experience in requirements, process modeling and documentation on a B2B marketplace (Freshdi) and as the sole Business Analyst at HUNGPHUC. Writes specifications and user stories with acceptance criteria, models flows with BPMN and UML, runs UAT and decides with data. Works AI-first every day.",
 }
 
 // The three cards under the introduction (and the three paragraphs of the About book).
@@ -43,12 +44,11 @@ export const areas = [
 
 const freshdi = devExperiences[0]
 const hungphuc = devExperiences[1]
-const fpt = devExperiences[2]
 
 export const experiences = [
   {
     period: freshdi.period,
-    title: "Software Engineer (BA & Frontend)",
+    title: "Business Analyst",
     company: freshdi.company,
     location: freshdi.location,
     link: freshdi.link,
@@ -63,7 +63,7 @@ export const experiences = [
           "Turned needs from Sales, support and suppliers into specifications for a marketplace with RFQs, quotations, verification and membership plans:",
         bullets: [
           "Wrote every specification the same way: problem, scope, user roles, flows, user stories with Given/When/Then acceptance criteria, business rules and edge cases.",
-          "Specified the sign-up, account verification, business-document verification, quotation and real-time chat flows, then built them in React, Next.js and TypeScript (English, Vietnamese, Chinese), driving 12x growth in new users.",
+          "Specified the sign-up, account verification, business-document verification, quotation and real-time chat flows and followed them through to release in English, Vietnamese and Chinese, driving 12x growth in new users.",
         ],
       },
       {
@@ -76,7 +76,7 @@ export const experiences = [
           "BPMN and flowcharts, state diagrams (the RFQ lifecycle), sequence and context diagrams, ERD and decision tables.",
           "Wireframes and prototypes in Figma and Claude Design for BAs and stakeholders.",
           "One source of truth for business rules (rule, acceptance criterion, test), traced to screens, emails and tracking so the UI, the server and the emails stay consistent.",
-          "Wrote UI conventions (action hierarchy, page layouts, UX copy) and 8 internal AI guides so AI-written code follows team standards.",
+          "Wrote UI conventions (action hierarchy, page layouts, UX copy) and 8 internal AI guides so AI-assisted work follows team standards.",
         ],
       },
       {
@@ -88,7 +88,7 @@ export const experiences = [
         bullets: [
           "Wrote test cases and ran UAT across 5 user roles: visitor, buyer, free supplier, paid supplier and admin.",
           "Impact analysis, feature flags and rollback plans for rule changes.",
-          "Worked inside a quality gate of pre-commit hooks, 300+ Vitest test files and GitHub Actions CI.",
+          "Tracked defects with developers and retested the fixes before release.",
         ],
       },
       {
@@ -98,9 +98,9 @@ export const experiences = [
         metric: { value: "5x · 3x", label: "Marketing output · Sales speed" },
         heading: "Measured the funnel and automated the repetitive work:",
         bullets: [
-          "Built a GA4 event system with UTM tagging for the sign-up and upgrade funnel, and analysed the funnel in SQL.",
-          "Built supplier dashboards and analytics charts (ApexCharts, D3).",
-          "Built LLM-driven blog and social pipelines and marketplace scraping pipelines (Python, Gemini) that made Marketing 5x more productive and Sales 3x faster.",
+          "Defined and delivered a GA4 event system with UTM tagging for the sign-up and upgrade funnel, and analysed the funnel in SQL.",
+          "Delivered supplier dashboards and analytics charts.",
+          "Delivered LLM automation for blog, social and marketplace data (Python, Gemini) that made Marketing 5x more productive and Sales 3x faster.",
         ],
       },
     ],
@@ -115,46 +115,47 @@ export const experiences = [
       "UML",
       "SQL",
       "Google Analytics",
-      "React 19",
-      "Next.js 16",
-      "TypeScript",
       "Python",
     ],
   },
   {
     period: hungphuc.period,
-    title: "BA & Developer",
+    title: "Business Analyst",
     company: hungphuc.company,
     location: hungphuc.location,
     link: hungphuc.link,
     images: hungphuc.images,
     stats: hungphuc.stats,
     description: [
-      "Worked as the sole BA and developer: gathered requirements from the business side, defined workflows, user roles and permissions, wrote the specification, then built and released the system.",
-      "Delivered the company website and REST API (Next.js, Express, PostgreSQL) and a custom admin CMS with role-based access, a lead pipeline and an analytics dashboard, improving cross-departmental workflow efficiency by 50%.",
+      "Worked as the sole Business Analyst: gathered requirements from the business side, defined workflows, user roles and permissions, wrote the specification and took the system through to release.",
+      "Delivered the company website and a custom admin CMS with role-based access, a lead pipeline and an analytics dashboard, improving cross-departmental workflow efficiency by 50%.",
       "Defined the rules and flow of an AI cost estimator (pricing engine plus Gemini/Claude) that turns free-text descriptions into estimates and sales leads.",
-      "Technical SEO (SSR/ISR, dynamic metadata, sitemap, JSON-LD) lifted organic traffic by 30%+ within 3 months.",
+      "SEO work lifted organic traffic by 30%+ within 3 months.",
     ],
-    technologies: ["Next.js", "Node.js", "Express", "PostgreSQL", "JWT", "Gemini", "Claude"],
+    technologies: ["PostgreSQL", "Gemini", "Claude"],
   },
-  fpt,
 ]
 
-const capstone = devProjects.find((p) => p.capstone)
+// The same capstone as the main CV, without its developer role and the front-end / back-end stack rows.
+const devCapstone = devProjects.find((p) => p.capstone)
+const capstone = {
+  ...devCapstone,
+  role: undefined,
+  technologies: { database: devCapstone.technologies.database, others: devCapstone.technologies.others },
+}
 
 export const projects = [
   {
     title: "Freshdi — from sign-up to quotation",
     subtitle: "The buyer and supplier journeys of a global B2B marketplace",
-    kind: "Work project · BA & frontend",
-    summary: "The journeys that take a buyer or a supplier from a first visit to a quotation, specified and built end to end:",
+    kind: "Work project · business analysis",
+    summary: "The journeys that take a buyer or a supplier from a first visit to a quotation, specified and followed through to release:",
     bullets: [
       "Specified roles, flows, business rules and edge cases for sign-up, account verification, posting quotation requests and replying with quotations.",
       "Modeled the RFQ lifecycle as a state diagram and the journeys in BPMN, and mocked up screens in Figma and Claude Design.",
       "Ran UAT across 5 user roles and tracked the sign-up and upgrade funnel with GA4 events.",
     ],
     technologies: {
-      frontend: ["React", "Next.js", "TypeScript"],
       others: ["Figma", "Claude Design", "Jira", "Google Analytics"],
     },
     link: freshdi.link,
@@ -163,18 +164,16 @@ export const projects = [
   {
     title: "AI cost estimator — HUNGPHUC",
     subtitle: "From a free-text description to an estimate and a sales lead",
-    kind: "Work project · sole BA & developer",
+    kind: "Work project · sole Business Analyst",
     summary:
       "A tool on the company website that turns a customer's free-text description of a job into a price estimate and a sales lead:",
     bullets: [
       "Defined the rules and the flow with the business side: what the customer types, what the estimate shows and what Sales receives as a lead.",
-      "Built it end to end: a pricing engine plus Gemini/Claude, with the API secured by JWT refresh tokens in httpOnly cookies.",
+      "Took it from the rules to a working tool on the website, combining a pricing engine with Gemini/Claude.",
     ],
     technologies: {
-      frontend: ["Next.js"],
-      backend: ["Node.js", "Express"],
       database: ["PostgreSQL"],
-      others: ["Gemini", "Claude", "JWT"],
+      others: ["Gemini", "Claude"],
     },
     link: "https://www.hungphuc.io.vn/bang-gia",
     images: ["/companies/hungphuc/cost-estimator.webp"],
@@ -183,14 +182,13 @@ export const projects = [
     title: "Phuc AI — this portfolio's assistant",
     subtitle: "An assistant that answers questions about Phuc, and only about Phuc",
     kind: "Personal project",
-    summary: "The chat on this page, written as requirements first and code second:",
+    summary: "The chat on this page, designed from its requirements:",
     bullets: [
-      "Wrote the rules before the code: answer only questions about Phuc, decline everything else in the visitor's language, and say it doesn't have the information instead of inventing facts.",
+      "Wrote the rules first: answer only questions about Phuc, decline everything else in the visitor's language, and say it doesn't have the information instead of inventing facts.",
       "Kept the CV as one source of truth: the same data feeds the cards, the 3D office and the assistant's prompt, so the three never disagree.",
-      "Protected the free quota with a per-visitor rate limit, input limits and fallback between API keys and models.",
+      "Defined the limits that protect the free quota: a per-visitor rate limit, input limits and a fallback when a key or model is unavailable.",
     ],
     technologies: {
-      frontend: ["Next.js", "React"],
       others: ["Gemini", "Prompt engineering"],
     },
     link: "https://cv-mtp.vercel.app",
@@ -234,7 +232,7 @@ export const skillGroups = [
       "Claude Code",
     ],
   },
-  { title: "Technical", items: ["ReactJS", "Next.js", "TypeScript", "Node.js", "PostgreSQL", "RESTful API", "Git"] },
+  { title: "Technical knowledge", items: ["RESTful API", "JSON", "PostgreSQL"] },
 ]
 
 export const softSkills = [
