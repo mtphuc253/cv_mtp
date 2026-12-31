@@ -48,6 +48,7 @@ import {
   Timer,
   Users,
   WandSparkles,
+  Waypoints,
   Workflow,
 } from "lucide-react"
 
@@ -175,7 +176,8 @@ export const stackGroups = [
       { name: "MCP servers", note: "Model Context Protocol" },
       { name: "ChromaDB", note: "Vector store", icon: Boxes },
       { name: "Weaviate", note: "Vector search", icon: Network },
-      { name: "Sentence Transformers", note: "Embeddings" },
+      // its logo sits on a blue square, which reads as a tile among the others
+      { name: "Sentence Transformers", note: "Embeddings", icon: Waypoints },
       { name: "LangChain", note: "Text splitting", icon: Link2 },
       { name: "spaCy", note: "Language processing", icon: TextSearch },
       { name: "scikit-learn", note: "Machine learning", icon: ChartScatter },

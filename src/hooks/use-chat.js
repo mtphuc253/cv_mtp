@@ -8,91 +8,68 @@ export const MAX_INPUT = 500
 const GENERIC_ERROR = "Couldn't reach the AI assistant. Please check your connection and try again."
 
 let counter = 0
-const uid = (prefix) => `${prefix}-${Date.now().toString(36)}-${counter++}`
+const uid = () => `turn-${Date.now().toString(36)}-${counter++}`
 
-// Topic threads are pre-made: a visitor question + Phuc's rich answer.
-// Anything the visitor types is appended to the active thread (or starts a new one).
-// `initialTopic` opens on that topic with its answer already shown (a screen in the 3D office); without it the
-// chat lands on the introduction ("Who is Phuc?"), and the empty home screen is only reached via "New chat".
-function createInitialState(initialTopic, topics) {
-  const threads = {}
-  for (const topic of topics) {
-    threads[topic.id] = {
-      id: topic.id,
-      title: topic.title,
-      topicId: topic.id,
-      messages: [
-        { id: `${topic.id}-q`, role: "user", content: topic.question },
-        { id: `${topic.id}-a`, role: "assistant", topic: topic.id },
-      ],
-    }
-  }
-  const activeId = threads[initialTopic] ? initialTopic : topics[0].id
-  const revealed = threads[initialTopic] ? { [initialTopic]: true } : {}
-  return { threads, customIds: [], activeId, revealed, streaming: false }
+// One conversation. A turn is a question and its answer: either a part of the CV (`topic`, a ready-made answer) or
+// something the visitor typed, answered by the assistant. `topic` is the part on the stage, and `focus` is the turn
+// to bring into view (`n` changes each time, so the same turn can be asked for twice).
+const topicTurn = (t) => ({ id: t.id, topic: t.id, question: t.question })
+
+function createInitialState(initialTopic, topicById) {
+  const first = topicById[initialTopic]
+  return { turns: first ? [topicTurn(first)] : [], topic: first ? first.id : "home", focus: null, streaming: null }
 }
 
-function patchMessage(state, threadId, messageId, patch) {
-  const thread = state.threads[threadId]
-  if (!thread) return state
-  const messages = thread.messages.map((m) => (m.id === messageId ? { ...m, ...patch(m) } : m))
-  return { ...state, threads: { ...state.threads, [threadId]: { ...thread, messages } } }
-}
+const patch = (turns, id, change) => turns.map((t) => (t.id === id ? { ...t, ...change(t) } : t))
+const bring = (state, id) => ({ id, n: (state.focus?.n ?? 0) + 1 })
 
 function reducer(state, action) {
   switch (action.type) {
-    case "OPEN":
-      return { ...state, activeId: action.id }
-
-    case "REVEAL":
-      return state.revealed[action.id] ? state : { ...state, revealed: { ...state.revealed, [action.id]: true } }
-
-    case "START": {
-      const { threadId, title, userMessage, assistantMessage } = action
-      const existing = state.threads[threadId]
-      const thread = existing ?? { id: threadId, title, messages: [] }
-      return {
-        ...state,
-        activeId: threadId,
-        streaming: true,
-        customIds: existing ? state.customIds : [threadId, ...state.customIds],
-        threads: {
-          ...state.threads,
-          [threadId]: { ...thread, messages: [...thread.messages, userMessage, assistantMessage] },
-        },
-      }
+    case "OPEN": {
+      const { id } = action.turn
+      const asked = state.turns.some((t) => t.id === id)
+      return { ...state, turns: asked ? state.turns : [...state.turns, action.turn], topic: id, focus: bring(state, id) }
     }
+
+    case "SHOW":
+      return state.topic === action.id ? state : { ...state, topic: action.id }
+
+    case "RESET":
+      return { turns: [], topic: "home", focus: null, streaming: null }
+
+    case "START":
+      return { ...state, turns: [...state.turns, action.turn], focus: bring(state, action.turn.id), streaming: action.turn.id }
 
     case "CHUNK":
-      return patchMessage(state, action.threadId, action.messageId, (m) => ({ content: m.content + action.text }))
+      return { ...state, turns: patch(state.turns, action.id, (t) => ({ content: t.content + action.text })) }
 
-    case "FINISH": {
-      const next = patchMessage(state, action.threadId, action.messageId, (m) => ({
-        status: action.error ? "error" : "done",
-        error: action.error ?? (m.content ? undefined : "Response stopped."),
-      }))
-      return { ...next, streaming: false }
-    }
+    case "FINISH":
+      return {
+        ...state,
+        streaming: state.streaming === action.id ? null : state.streaming,
+        turns: patch(state.turns, action.id, (t) => ({
+          status: action.error ? "error" : "done",
+          error: action.error ?? (t.content ? undefined : "Response stopped."),
+        })),
+      }
 
     default:
       return state
   }
 }
 
-// Only text goes to the API. Rich topic answers are summarised as a one-liner;
-// Gemini already has the full CV in its system prompt.
-function toHistory(messages, topicById) {
-  return messages.flatMap((m) => {
-    if (m.role === "user") return [{ role: "user", content: m.content }]
-    if (m.topic) return [{ role: "assistant", content: `(Showed the "${topicById[m.topic].title}" section of Phuc's portfolio.)` }]
-    if (m.content) return [{ role: "assistant", content: m.content }]
-    return []
+// Only text goes to the API. A ready-made answer is summarised in one line; Gemini already has the full CV in its
+// system prompt.
+function toHistory(turns, topicById) {
+  return turns.flatMap((t) => {
+    const answer = t.topic ? `(Showed the "${topicById[t.topic].title}" section of Phuc's portfolio.)` : t.content
+    return [{ role: "user", content: t.question }, ...(answer ? [{ role: "assistant", content: answer }] : [])]
   })
 }
 
 export function useChat(initialTopic) {
-  const { id: editionId, topics, topicById } = useEdition()
-  const [state, dispatch] = useReducer(reducer, undefined, () => createInitialState(initialTopic, topics))
+  const { id: editionId, topicById } = useEdition()
+  const [state, dispatch] = useReducer(reducer, undefined, () => createInitialState(initialTopic, topicById))
   const stateRef = useRef(state)
   const abortRef = useRef(null)
 
@@ -102,74 +79,73 @@ export function useChat(initialTopic) {
 
   useEffect(() => () => abortRef.current?.abort(), [])
 
-  const openThread = useCallback((id) => dispatch({ type: "OPEN", id }), [])
-  const newChat = useCallback(() => dispatch({ type: "OPEN", id: null }), [])
-  const reveal = useCallback((id) => dispatch({ type: "REVEAL", id }), [])
+  const openTopic = useCallback(
+    (id) => {
+      if (topicById[id]) dispatch({ type: "OPEN", turn: topicTurn(topicById[id]) })
+    },
+    [topicById],
+  )
+  const showTopic = useCallback((id) => dispatch({ type: "SHOW", id }), [])
+  const newChat = useCallback(() => {
+    abortRef.current?.abort()
+    dispatch({ type: "RESET" })
+  }, [])
   const stop = useCallback(() => abortRef.current?.abort(), [])
 
-  const send = useCallback(async (raw) => {
-    const content = raw.trim().slice(0, MAX_INPUT)
-    const { activeId, threads, streaming } = stateRef.current
-    if (!content || streaming) return
+  const send = useCallback(
+    async (raw) => {
+      const question = raw.trim().slice(0, MAX_INPUT)
+      const { turns, streaming } = stateRef.current
+      if (!question || streaming) return
 
-    const existing = activeId ? threads[activeId] : null
-    const threadId = existing ? existing.id : uid("chat")
-    const messageId = uid("msg")
-    const history = [...toHistory(existing?.messages ?? [], topicById), { role: "user", content }]
+      const id = uid()
+      const history = [...toHistory(turns, topicById), { role: "user", content: question }]
+      dispatch({ type: "START", turn: { id, topic: null, question, content: "", status: "streaming" } })
 
-    dispatch({
-      type: "START",
-      threadId,
-      title: content,
-      userMessage: { id: uid("msg"), role: "user", content },
-      assistantMessage: { id: messageId, role: "assistant", content: "", status: "streaming" },
-    })
+      const controller = new AbortController()
+      abortRef.current = controller
+      const finish = (error) => dispatch({ type: "FINISH", id, error })
 
-    const controller = new AbortController()
-    abortRef.current = controller
-    const finish = (error) => dispatch({ type: "FINISH", threadId, messageId, error })
+      try {
+        const response = await fetch("/api/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ messages: history, edition: editionId }),
+          signal: controller.signal,
+        })
 
-    try {
-      const response = await fetch("/api/chat", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ messages: history, edition: editionId }),
-        signal: controller.signal,
-      })
+        if (!response.ok || !response.body) {
+          const data = await response.json().catch(() => null)
+          finish(data?.error || GENERIC_ERROR)
+          return
+        }
 
-      if (!response.ok || !response.body) {
-        const data = await response.json().catch(() => null)
-        finish(data?.error || GENERIC_ERROR)
-        return
+        const reader = response.body.getReader()
+        const decoder = new TextDecoder()
+        for (;;) {
+          const { done, value } = await reader.read()
+          if (done) break
+          const text = decoder.decode(value, { stream: true })
+          if (text) dispatch({ type: "CHUNK", id, text })
+        }
+        finish()
+      } catch (error) {
+        finish(error?.name === "AbortError" ? undefined : GENERIC_ERROR)
+      } finally {
+        if (abortRef.current === controller) abortRef.current = null
       }
-
-      const reader = response.body.getReader()
-      const decoder = new TextDecoder()
-      for (;;) {
-        const { done, value } = await reader.read()
-        if (done) break
-        const text = decoder.decode(value, { stream: true })
-        if (text) dispatch({ type: "CHUNK", threadId, messageId, text })
-      }
-      finish()
-    } catch (error) {
-      finish(error?.name === "AbortError" ? undefined : GENERIC_ERROR)
-    } finally {
-      abortRef.current = null
-    }
-  }, [editionId, topicById])
-
-  const activeThread = state.activeId ? state.threads[state.activeId] : null
-  const recentThreads = state.customIds.map((id) => state.threads[id])
+    },
+    [editionId, topicById],
+  )
 
   return {
-    activeThread,
-    recentThreads,
-    revealed: state.revealed,
-    streaming: state.streaming,
-    openThread,
+    turns: state.turns,
+    topic: state.topic,
+    focus: state.focus,
+    streaming: Boolean(state.streaming),
+    openTopic,
+    showTopic,
     newChat,
-    reveal,
     send,
     stop,
   }

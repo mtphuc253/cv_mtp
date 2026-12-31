@@ -1,0 +1,980 @@
+/* The chat as a stage: a strip of dots across the top, the conversation below it. One deep colour for each part
+   of the CV (--bg, --fg and --accent come from stage/themes.js), flat and square.
+   It lays itself out by the width of its own box, not the window's, so it works on a screen in the 3D office too. */
+
+.frame {
+  container-type: inline-size;
+  width: 100%;
+  height: 100%;
+}
+.page {
+  height: 100svh;
+}
+.app {
+  /* the height of the stage, and the margin that centres the conversation under it */
+  --band: max(150px, 25%);
+  --side: max(32px, calc((100% - 940px) / 2));
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--fg);
+  font-size: 16px;
+  line-height: 1.55;
+  transition: background-color 0.9s, color 0.6s;
+}
+.app button {
+  cursor: pointer;
+}
+.app :focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* ---------------------------------------------------------------- the stage */
+
+.stage {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 64px;
+  height: var(--band);
+}
+.canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: grab;
+}
+.dragging {
+  cursor: grabbing;
+}
+.labels {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.tag {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform: translate(-50%, -100%);
+  pointer-events: auto;
+  border: 0;
+  background: none;
+  text-align: center;
+  white-space: nowrap;
+  line-height: 1.25;
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+.on {
+  opacity: 1;
+}
+.tag b {
+  display: block;
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+.tag span {
+  display: block;
+  font-size: 13px;
+  opacity: 0.85;
+}
+.tag:hover b {
+  text-decoration: underline;
+  text-decoration-thickness: 3px;
+  text-underline-offset: 5px;
+  text-decoration-color: var(--accent);
+}
+.below {
+  transform: translate(-50%, 0);
+}
+.below b {
+  font-size: 18px;
+}
+.tip {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform: translate(-50%, -170%);
+  padding: 2px 8px;
+  background: var(--fg);
+  color: var(--bg);
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.tip[hidden] {
+  display: none;
+}
+
+/* ---------------------------------------------------------------- the top bar */
+
+.top {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  height: 64px;
+  padding: 0 32px;
+}
+.brand {
+  display: flex;
+  flex: none;
+  align-items: center;
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+.brand svg {
+  display: none;
+  width: 24px;
+  height: 24px;
+  fill: currentColor;
+}
+.nav {
+  display: flex;
+  min-width: 0;
+  gap: 4px 22px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.nav button {
+  padding: 6px 0;
+  border-bottom: 3px solid transparent;
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
+  opacity: 0.72;
+}
+.nav button:hover {
+  opacity: 1;
+}
+.nav button[aria-current="true"] {
+  border-color: var(--accent);
+  opacity: 1;
+}
+.nav button:focus-visible {
+  outline-offset: -2px;
+}
+.actions {
+  display: flex;
+  flex: none;
+  gap: 10px;
+  margin-left: auto;
+}
+.action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 38px;
+  padding: 0 14px;
+  border: 2px solid color-mix(in srgb, var(--fg) 45%, transparent);
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+  transition: background-color 0.25s, border-color 0.25s;
+}
+.action:hover {
+  border-color: var(--fg);
+}
+.action svg {
+  width: 17px;
+  height: 17px;
+}
+.solid {
+  border-color: var(--fg);
+  background: var(--fg);
+  color: var(--bg);
+}
+.solid:hover {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+
+/* ---------------------------------------------------------------- the conversation */
+
+.talk {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(64px + var(--band));
+  bottom: 96px;
+  z-index: 2;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 14px var(--side) 40px;
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--fg) 30%, transparent) transparent;
+  -webkit-mask-image: linear-gradient(transparent, #000 18px, #000 calc(100% - 34px), transparent);
+  mask-image: linear-gradient(transparent, #000 18px, #000 calc(100% - 34px), transparent);
+}
+/* two columns: the answer's headline on the left, what it says on the right */
+.split {
+  display: grid;
+  grid-template-columns: minmax(0, 9fr) minmax(0, 11fr);
+  align-items: start;
+  gap: 0 44px;
+}
+.pairs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-content: start;
+  gap: 0 44px;
+}
+.intro {
+  display: grid;
+  grid-template-columns: minmax(0, 9fr) minmax(0, 11fr);
+  align-items: start;
+  gap: 0 44px;
+}
+.hello {
+  margin: 8px 0 0;
+  font-size: 56px;
+  font-weight: 800;
+  font-variation-settings: "opsz" 96;
+  letter-spacing: -0.035em;
+  line-height: 0.98;
+}
+.lead {
+  max-width: 34ch;
+  margin: 16px 0 0;
+  font-size: 18px;
+}
+.asks {
+  margin: 0;
+}
+.asks button {
+  display: block;
+  width: 100%;
+  padding: 7px 0;
+  border-top: 1px solid color-mix(in srgb, var(--fg) 30%, transparent);
+  font-size: 16px;
+  font-weight: 600;
+  text-align: left;
+  transition: padding 0.25s, color 0.25s;
+}
+.asks button:hover {
+  padding-left: 10px;
+  color: var(--accent);
+}
+.small {
+  margin: 18px 0 0;
+  font-size: 13px;
+  opacity: 0.75;
+}
+
+.turn {
+  padding-top: 6px;
+}
+.turn + .turn {
+  margin-top: 40px;
+  padding-top: 20px;
+  border-top: 2px solid var(--fg);
+}
+.question {
+  margin: 0 0 14px;
+  font-size: 14px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+  opacity: 0.75;
+}
+.wait {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  margin-top: 12px;
+  background: var(--accent);
+  animation: hop 0.5s infinite alternate;
+}
+.body > :not(.split, .pairs),
+.split > * > *,
+.pairs > * {
+  animation: rise 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation-delay: calc(var(--d, 0) * 70ms);
+}
+.error {
+  margin: 12px 0 0;
+  color: var(--accent);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+/* ---------------------------------------------------------------- what an answer is made of */
+
+.big {
+  margin: 0;
+  font-size: 44px;
+  font-weight: 800;
+  font-variation-settings: "opsz" 96;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+.title {
+  margin: 0 0 2px;
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+.title button {
+  font: inherit;
+  text-align: left;
+}
+.title button:hover {
+  color: var(--accent);
+}
+.heading {
+  margin: 20px 0 6px;
+  font-size: 15px;
+  font-weight: 700;
+}
+.meta {
+  margin: 0;
+  font-size: 14px;
+  opacity: 0.8;
+}
+.meta a {
+  text-decoration: underline;
+}
+.text {
+  margin: 12px 0 0;
+}
+.rule {
+  margin: 24px 0 22px;
+  border: 0;
+  border-top: 1px solid color-mix(in srgb, var(--fg) 30%, transparent);
+}
+
+.who {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+.who .big {
+  font-size: 36px;
+  margin-bottom: 6px;
+}
+.portrait {
+  position: relative;
+  flex: none;
+  width: 96px;
+  height: 96px;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--fg) 12%, transparent);
+}
+/* drawn in close: the portrait is taken from a distance */
+.portrait img {
+  object-fit: cover;
+  object-position: center 45%;
+  transform: scale(1.7);
+  transform-origin: 51% 48%;
+}
+.contacts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  margin: 16px 0 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+.contacts a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.contacts a:hover {
+  color: var(--accent);
+}
+.contacts svg {
+  width: 15px;
+  height: 15px;
+}
+.maxim {
+  margin: 20px 0 0;
+  color: var(--accent);
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.job {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.mark {
+  flex: none;
+  width: 48px;
+  height: 48px;
+  padding: 4px;
+  background: #fff;
+  object-fit: contain;
+}
+.stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 20px;
+  margin: 18px 0 6px;
+}
+.stats b {
+  display: block;
+  color: var(--accent);
+  font-size: 40px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+.stats span {
+  font-size: 13px;
+  opacity: 0.85;
+}
+.shots {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin: 14px 0;
+}
+.shots button {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  border: 2px solid color-mix(in srgb, var(--fg) 45%, transparent);
+  cursor: zoom-in;
+}
+.shots button:hover {
+  border-color: var(--fg);
+}
+.shots img {
+  object-fit: cover;
+  object-position: top;
+}
+
+.fold {
+  border-top: 1px solid color-mix(in srgb, var(--fg) 30%, transparent);
+}
+.fold:last-of-type {
+  border-bottom: 1px solid color-mix(in srgb, var(--fg) 30%, transparent);
+}
+.fold summary {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 0;
+  font-weight: 700;
+  list-style: none;
+  cursor: pointer;
+}
+.fold summary::-webkit-details-marker {
+  display: none;
+}
+.fold summary::after {
+  content: "+";
+  font-size: 20px;
+  line-height: 1.2;
+}
+.fold[open] summary::after {
+  content: "–";
+}
+.fold p {
+  margin: 0 0 8px;
+  font-size: 15px;
+}
+.fold ul,
+.list {
+  margin: 0 0 10px;
+  padding-left: 18px;
+  list-style: disc;
+}
+.fold li,
+.list li {
+  margin: 6px 0;
+  font-size: 15px;
+}
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin: 14px 0 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+.tools li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.group {
+  padding: 2px 0 10px;
+  border-top: 1px solid color-mix(in srgb, var(--fg) 30%, transparent);
+}
+.group .heading {
+  margin: 10px 0 8px;
+  font-size: 18px;
+}
+.group .tools {
+  margin: 0;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 20px;
+  margin: 14px 0 0;
+  font-size: 14px;
+  font-weight: 700;
+}
+.row a,
+.row button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-bottom: 2px solid color-mix(in srgb, var(--fg) 45%, transparent);
+  font-weight: 700;
+}
+.row a:hover,
+.row button:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.row svg {
+  width: 15px;
+  height: 15px;
+}
+
+.gpa {
+  margin: 16px 0 0;
+  color: var(--accent);
+  font-size: 96px;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 1;
+}
+
+.tracks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  margin: 14px 0 12px;
+}
+.tracks button {
+  padding: 4px 0;
+  border-bottom: 3px solid transparent;
+  font-weight: 700;
+  opacity: 0.65;
+}
+.tracks button[aria-selected="true"] {
+  border-color: var(--accent);
+  opacity: 1;
+}
+.courses {
+  margin: 16px 0 0;
+}
+.courses button {
+  display: block;
+  width: 100%;
+  padding: 8px 0;
+  border-top: 1px solid color-mix(in srgb, var(--fg) 30%, transparent);
+  font-weight: 600;
+  text-align: left;
+}
+.courses button small {
+  display: block;
+  font-size: 13px;
+  font-weight: 400;
+  opacity: 0.7;
+}
+.courses button[aria-current="true"] {
+  color: var(--accent);
+}
+/* the certificate itself, where there is no stage to show it */
+.flat {
+  width: 100%;
+  height: auto;
+  margin: 14px 0 0;
+  background: #fff;
+}
+
+.mail {
+  display: block;
+  margin-top: 18px;
+  color: var(--accent);
+  font-size: 28px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+.button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 14px;
+  padding: 8px 16px;
+  border: 2px solid currentColor;
+  font-weight: 700;
+}
+.button:hover {
+  background: var(--fg);
+  color: var(--bg);
+}
+.button svg {
+  width: 17px;
+  height: 17px;
+}
+.links {
+  margin-top: 20px;
+}
+.links a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0;
+  border-top: 1px solid color-mix(in srgb, var(--fg) 30%, transparent);
+  font-weight: 600;
+  transition: padding 0.25s, color 0.25s;
+}
+.links a:hover {
+  padding-left: 8px;
+  color: var(--accent);
+}
+.links small {
+  flex: none;
+  width: 80px;
+  font-size: 13px;
+  font-weight: 400;
+  opacity: 0.7;
+}
+.links span {
+  min-width: 0;
+  margin-right: auto;
+  overflow-wrap: anywhere;
+}
+.links svg {
+  flex: none;
+  width: 17px;
+  height: 17px;
+}
+
+/* what the assistant writes */
+.markdown {
+  max-width: 72ch;
+  font-size: 17px;
+  overflow-wrap: anywhere;
+}
+.markdown > * + * {
+  margin-top: 12px;
+}
+.markdown ul {
+  padding-left: 20px;
+  list-style: disc;
+}
+.markdown ol {
+  padding-left: 20px;
+  list-style: decimal;
+}
+.markdown li {
+  margin: 6px 0;
+}
+.markdown strong {
+  font-weight: 800;
+}
+.markdown h1,
+.markdown h2,
+.markdown h3 {
+  font-size: 19px;
+  font-weight: 800;
+}
+.markdown a {
+  color: var(--accent);
+  text-decoration: underline;
+}
+.markdown code {
+  padding: 1px 5px;
+  background: color-mix(in srgb, var(--fg) 14%, transparent);
+  font-size: 14px;
+}
+.caret {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  margin-top: 8px;
+  background: var(--accent);
+}
+
+/* ---------------------------------------------------------------- the search bar */
+
+/* a flat field in a deeper shade of the page's own colour, with a neon edge in a bright shade of the same hue and
+   one light running round it */
+.ask {
+  --neon: var(--accent);
+  position: absolute;
+  left: var(--side);
+  right: var(--side);
+  bottom: 24px;
+  z-index: 6;
+  display: flex;
+  align-items: stretch;
+  height: 56px;
+  background: color-mix(in srgb, var(--bg) 70%, #000);
+  box-shadow: 0 0 22px -6px var(--neon);
+  transition: background-color 0.9s;
+}
+@supports (color: oklch(from red l c h)) {
+  .ask {
+    --neon: oklch(from var(--bg) 0.87 calc(c * 1.35) h);
+  }
+}
+.neon {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+  fill: none;
+  stroke: var(--neon);
+  filter: drop-shadow(0 0 3px var(--neon)) drop-shadow(0 0 9px var(--neon));
+}
+.edge {
+  stroke-width: 1.5;
+  opacity: 0.5;
+  transition: opacity 0.25s;
+}
+.run {
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-dasharray: 24 76;
+  animation: run 3.6s linear infinite;
+}
+.ask:focus-within .edge {
+  stroke-width: 2.5;
+  opacity: 1;
+}
+.ai {
+  flex: none;
+  align-self: center;
+  width: 28px;
+  height: 28px;
+  margin-left: 16px;
+  fill: var(--neon);
+  filter: drop-shadow(0 0 5px var(--neon));
+}
+.ask input {
+  flex: 1;
+  min-width: 0;
+  padding: 0 10px;
+  border: 0;
+  background: none;
+  color: var(--fg);
+  font-size: 17px;
+  font-weight: 700;
+}
+.ask input:focus-visible {
+  outline: none;
+}
+.ask input::placeholder {
+  color: var(--fg);
+  opacity: 0.9;
+}
+.ask button {
+  flex: none;
+  padding: 0 22px;
+  background: var(--fg);
+  color: var(--bg);
+  font-weight: 800;
+}
+.ask button:hover {
+  background: var(--accent);
+}
+
+/* ---------------------------------------------------------------- narrower boxes */
+
+@container (max-width: 1040px) {
+  .top {
+    gap: 18px;
+    padding: 0 20px;
+  }
+  .nav {
+    gap: 16px;
+  }
+  .actionText {
+    display: none;
+  }
+  .action {
+    width: 38px;
+    padding: 0;
+  }
+}
+
+/* a phone: the stage on top, the conversation below it */
+@container (max-width: 860px) {
+  .top {
+    gap: 12px;
+    height: 56px;
+    padding: 0 12px;
+  }
+  .brand svg {
+    display: block;
+  }
+  .brandName {
+    display: none;
+  }
+  .nav {
+    padding-right: 24px;
+    -webkit-mask-image: linear-gradient(90deg, #000 86%, transparent);
+    mask-image: linear-gradient(90deg, #000 86%, transparent);
+  }
+  .actions {
+    gap: 6px;
+  }
+  .action {
+    width: 34px;
+    height: 34px;
+  }
+  .stage {
+    top: 56px;
+  }
+  .talk {
+    top: calc(56px + var(--band));
+    bottom: 0;
+    padding: 6px 18px 100px;
+    -webkit-mask-image: linear-gradient(transparent, #000 10px);
+    mask-image: linear-gradient(transparent, #000 10px);
+  }
+  .split,
+  .pairs,
+  .intro {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .split > * + * {
+    margin-top: 16px;
+  }
+  .hello {
+    font-size: 40px;
+  }
+  .asks {
+    margin-top: 18px;
+  }
+  .tag b {
+    font-size: 14px;
+  }
+  .tag span {
+    display: none;
+  }
+  .below {
+    width: 130px;
+    white-space: normal;
+  }
+  .below b {
+    font-size: 13px;
+  }
+  .ask {
+    left: 10px;
+    right: 10px;
+    bottom: calc(10px + env(safe-area-inset-bottom));
+  }
+  /* the answer fades out behind the bar */
+  .app::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 4;
+    height: 96px;
+    background: linear-gradient(transparent, var(--bg) 55%);
+    pointer-events: none;
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+@keyframes hop {
+  to {
+    transform: translateY(-8px);
+  }
+}
+@keyframes run {
+  to {
+    stroke-dashoffset: -100;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app,
+  .app * {
+    animation: none !important;
+    transition: none !important;
+  }
+  .run {
+    display: none;
+  }
+  .edge {
+    opacity: 1;
+  }
+}
+
+/* ---------------------------------------------------------------- a picture opened full size (on the body) */
+
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(0, 0, 0, 0.92);
+  color: #fff;
+  cursor: zoom-out;
+}
+.lightbox img {
+  width: auto;
+  max-width: 100%;
+  max-height: 88vh;
+  object-fit: contain;
+}
+.lightbox button {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  background: #fff;
+  color: #000;
+  cursor: pointer;
+}
+.close {
+  top: 16px;
+  right: 16px;
+}
+.previous {
+  left: 16px;
+  bottom: 16px;
+}
+.next {
+  right: 16px;
+  bottom: 16px;
+}

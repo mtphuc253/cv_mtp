@@ -150,6 +150,8 @@ export default function HouseExperience() {
           flat
           dpr={[1, 2]}
           camera={{ fov: FOV, near: 0.1, far: 400, position: [16, 14, -2] }}
+          // a finger dragging across the room turns the view: without this the browser takes it to scroll the page
+          style={{ touchAction: "none" }}
           aria-label="A 3D office with a mochi you can walk around. The screens, the TV and the books hold the portfolio."
         >
           <HouseWorld
@@ -188,7 +190,8 @@ export default function HouseExperience() {
         onClose={() => setFocus(null)}
       />
       {!focus && (
-        <div className="absolute right-3 top-3 z-20 flex items-start gap-2">
+        // a second row on phones, where the two groups would run into each other; the open lighting panel wraps below
+        <div className="absolute right-3 top-14 z-20 flex flex-wrap items-start justify-end gap-2 sm:top-3">
           <button
             type="button"
             onClick={() => setView(first ? "room" : "first")}
@@ -198,7 +201,7 @@ export default function HouseExperience() {
           >
             {first ? <MapIcon className="size-3.5" /> : <Eye className="size-3.5" />}
             {first ? "Room view" : "Mochi's eyes"}
-            <Kbd>V</Kbd>
+            <Kbd className="hidden bg-black/15 md:inline">V</Kbd>
           </button>
           <LightingPanel lighting={lighting} onChange={setLighting} />
         </div>

@@ -23,7 +23,7 @@ export const profile = {
     "Business Analyst with 2+ years of experience in requirements, process modeling and documentation on a B2B marketplace (Freshdi) and as the sole Business Analyst at HUNGPHUC. Writes specifications and user stories with acceptance criteria, models flows with BPMN and UML, runs UAT and decides with data. Works AI-first every day.",
 }
 
-// The three cards under the introduction (and the three paragraphs of the About book).
+// The three areas under the introduction (and the three paragraphs of the About book).
 export const areas = [
   {
     title: "Requirements & documents",
@@ -50,8 +50,11 @@ export const experiences = [
     period: freshdi.period,
     title: "Business Analyst",
     company: freshdi.company,
+    short: freshdi.short,
     location: freshdi.location,
     link: freshdi.link,
+    logo: freshdi.logo,
+    tones: freshdi.tones,
     images: freshdi.images.slice(0, 3),
     groups: [
       {
@@ -95,7 +98,7 @@ export const experiences = [
         tab: "Data & automation",
         title: "Decisions backed by data",
         icon: "data",
-        metric: { value: "5x · 3x", label: "Marketing output · Sales speed" },
+        metric: { value: "5x, 3x", label: "Marketing output, Sales speed" },
         heading: "Measured the funnel and automated the repetitive work:",
         bullets: [
           "Defined and delivered a GA4 event system with UTM tagging for the sign-up and upgrade funnel, and analysed the funnel in SQL.",
@@ -122,8 +125,11 @@ export const experiences = [
     period: hungphuc.period,
     title: "Business Analyst",
     company: hungphuc.company,
+    short: hungphuc.short,
     location: hungphuc.location,
     link: hungphuc.link,
+    logo: hungphuc.logo,
+    tones: hungphuc.tones,
     images: hungphuc.images,
     stats: hungphuc.stats,
     description: [
@@ -148,7 +154,7 @@ export const projects = [
   {
     title: "Freshdi — from sign-up to quotation",
     subtitle: "The buyer and supplier journeys of a global B2B marketplace",
-    kind: "Work project · business analysis",
+    kind: "Work project, business analysis",
     summary: "The journeys that take a buyer or a supplier from a first visit to a quotation, specified and followed through to release:",
     bullets: [
       "Specified roles, flows, business rules and edge cases for sign-up, account verification, posting quotation requests and replying with quotations.",
@@ -164,7 +170,7 @@ export const projects = [
   {
     title: "AI cost estimator — HUNGPHUC",
     subtitle: "From a free-text description to an estimate and a sales lead",
-    kind: "Work project · sole Business Analyst",
+    kind: "Work project, sole Business Analyst",
     summary:
       "A tool on the company website that turns a customer's free-text description of a job into a price estimate and a sales lead:",
     bullets: [
@@ -185,14 +191,14 @@ export const projects = [
     summary: "The chat on this page, designed from its requirements:",
     bullets: [
       "Wrote the rules first: answer only questions about Phuc, decline everything else in the visitor's language, and say it doesn't have the information instead of inventing facts.",
-      "Kept the CV as one source of truth: the same data feeds the cards, the 3D office and the assistant's prompt, so the three never disagree.",
+      "Kept the CV as one source of truth: the same data feeds the chat's answers, the 3D office and the assistant's prompt, so the three never disagree.",
       "Defined the limits that protect the free quota: a per-visitor rate limit, input limits and a fallback when a key or model is unavailable.",
     ],
     technologies: {
       others: ["Gemini", "Prompt engineering"],
     },
-    link: "https://cv-mtp.vercel.app",
-    images: ["/projects/3d-portfolio/screen-chat.webp"],
+    link: "https://cv-mtp.vercel.app/ba",
+    images: ["/projects/3d-portfolio/screen-chat-ba.webp"],
   },
   capstone,
 ]

@@ -2,7 +2,8 @@
 
 import { useEffect, useMemo } from "react"
 import { useFrame } from "@react-three/fiber"
-import { AdditiveBlending, BufferAttribute, BufferGeometry, CanvasTexture, Mesh, ShaderMaterial, SRGBColorSpace, Vector3 } from "three"
+import { AdditiveBlending, BufferAttribute, BufferGeometry, CanvasTexture, Mesh, MeshBasicMaterial, ShaderMaterial, SRGBColorSpace, Vector3 } from "three"
+import { themeOf } from "@/components/chat/stage/themes"
 import { useEdition } from "@/components/edition/edition-context"
 import { HOTSPOTS } from "./office-data"
 import { groundAt } from "./house-physics"
@@ -111,12 +112,12 @@ const fragmentShader = /* glsl */ `
   }
 `
 
-// A soft glow beyond the glass's edges (nothing over the picture itself), added on top: the screen lighting up
-// the bezel and what is behind it.
+// A soft glow beyond the panel's edges (nothing over the picture or its bezel: a flat screen cannot light its own
+// front), added on top: the screen lighting up what is behind it.
 const haloFragment = /* glsl */ `
   uniform float uLevel;
   uniform vec3 uColor;
-  uniform vec2 uInner; // the glass's half size, as a fraction of the halo's
+  uniform vec2 uInner; // the panel's half size, as a fraction of the halo's
   varying vec2 vUv;
   void main() {
     vec2 p = abs(vUv - 0.5) * 2.0;
@@ -178,32 +179,6 @@ function bootTexture() {
   })
 }
 
-// What the chat on a screen looks like before its content arrives: the chat of screen-sites.jsx in outline (the
-// sidebar with its topic open, the question, the start of the answer and the message box), laid out at the same
-// design width, so the real page fades in over it without a jump.
-const SITE_W = 1280
-const BG = "#0f0f0f"
-const SIDEBAR = "#1f1f1f"
-const CARD = "#1e1f20"
-const SECONDARY = "#282a2c"
-const TEXT = "rgba(227,227,227,0.55)"
-const DIM = "rgba(196,199,197,0.3)"
-const BRIGHT = "rgba(255,255,255,0.6)"
-const BLUE = "rgba(168,199,250,0.6)"
-
-function glow(ctx, cx, cy, rx, ry) {
-  ctx.save()
-  ctx.translate(cx, cy)
-  ctx.scale(rx / ry, 1)
-  const g = ctx.createRadialGradient(0, 0, 0, 0, 0, ry)
-  g.addColorStop(0, "rgba(31,59,155,0.62)")
-  g.addColorStop(0.5, "rgba(31,59,155,0.3)")
-  g.addColorStop(1, "rgba(31,59,155,0)")
-  ctx.fillStyle = g
-  ctx.fillRect(-ry, -ry, ry * 2, ry * 2)
-  ctx.restore()
-}
-
 function logoTile(ctx, x, y, s) {
   roundRect(ctx, x, y, s, s, s * 0.26, "#ffffff")
   ctx.fillStyle = "#3a3a3a"
@@ -213,143 +188,133 @@ function logoTile(ctx, x, y, s) {
   ctx.fillText("MP", x + s / 2, y + s / 2 + 1)
 }
 
-const TOPIC_ROW = { experience: 1, projects: 2, certificates: 5 } // its row in the sidebar's "About Phuc" list
-const QUESTION_W = { experience: 340, projects: 310, certificates: 330 } // the visitor's question bubble
+// What the page on a screen looks like before its content arrives: the chat of screen-sites.jsx in outline (the bar
+// on top with its topic on, the stage, the question, the answer in two columns and the ask bar), laid out at the
+// same design width, so the real page fades in over it without a jump.
+const SITE_W = 1280
+const HEADER = 64
+const COLUMN = 940 // the width the conversation keeps, in two columns (stage.module.css)
+const SIDE = (SITE_W - COLUMN) / 2
+const INK = "rgba(255,255,255,0.75)"
+const TEXT = "rgba(255,255,255,0.42)"
+const DIM = "rgba(255,255,255,0.22)"
+const SHOT = "rgba(255,255,255,0.82)" // a screenshot or certificate not loaded yet
 
-// A bullet: the chevron and a line of text.
-function bulletLine(ctx, x, y, w) {
-  roundRect(ctx, x, y + 3, 10, 10, 3, "rgba(168,199,250,0.55)")
-  roundRect(ctx, x + 22, y, w - 22, 14, 6, TEXT)
+const box = (ctx, x, y, w, h, fill = TEXT) => {
+  ctx.fillStyle = fill
+  ctx.fillRect(x, y, w, h)
+}
+const lines = (ctx, x, y, w, count, step) => {
+  for (let i = 0; i < count; i++) box(ctx, x, y + i * step, i === count - 1 ? w * 0.6 : w, 11)
 }
 
-// The start of each answer's card, inside its padding: from (x, y), `w` wide.
-const CARD_BODY = {
-  experience(ctx, x, y, w) {
-    roundRect(ctx, x, y, 200, 20, 8, BRIGHT)
-    roundRect(ctx, x, y + 32, 270, 15, 6, BLUE)
-    roundRect(ctx, x, y + 56, 170, 12, 5, DIM)
-    roundRect(ctx, x + w - 180, y, 180, 30, 15, SECONDARY)
-    const sw = (w - 16) / 2
-    for (let i = 0; i < 2; i++) {
-      const sx = x + i * (sw + 16)
-      roundRect(ctx, sx, y + 90, sw, 30, [12, 12, 0, 0], "#2a2b2d")
-      roundRect(ctx, sx, y + 120, sw, Math.round((sw * 700) / 1440), [0, 0, 12, 12], "rgba(255,255,255,0.12)")
+// what stands on the stage, around (cx) and down to (floor)
+const STAGE = {
+  experience(ctx, cx, floor, { experiences }, { accent }) {
+    const count = experiences.length
+    for (let i = 0; i < count; i++) {
+      const x = cx + (i - (count - 1) / 2) * 215
+      const h = 44 + (38 * (i + 1)) / count
+      box(ctx, x - 42, floor - h, 84, h, i === count - 1 ? accent : TEXT)
+      box(ctx, x - 48, floor - h - 34, 96, 14, INK)
+      box(ctx, x - 58, floor - h - 14, 116, 7, DIM)
     }
   },
-  projects(ctx, x, y, w) {
-    roundRect(ctx, x, y, 130, 11, 5, BLUE)
-    roundRect(ctx, x, y + 26, 150, 20, 8, BRIGHT)
-    roundRect(ctx, x, y + 56, 420, 13, 5, TEXT)
-    for (let i = 0; i < 2; i++) roundRect(ctx, x, y + 92 + i * 28, i ? w * 0.6 : w, 14, 6, BRIGHT)
-    for (let i = 0; i < 6; i++) bulletLine(ctx, x, y + 164 + i * 28, i % 2 ? w * 0.72 : w)
+  projects(ctx, cx, floor) {
+    box(ctx, cx - 134, floor - 160, 268, 150, SHOT)
+    box(ctx, cx - 250, floor - 150, 80, 132, TEXT)
+    box(ctx, cx + 170, floor - 150, 170, 132, TEXT)
   },
-  certificates(ctx, x, y, w) {
-    ;[214, 112, 86].reduce((cx, pw, i) => {
-      roundRect(ctx, cx, y, pw, 32, 16, i === 2 ? "#0056d2" : SECONDARY)
-      return cx + pw + 8
-    }, x)
-    // the certificate on show, then what it is
-    const iw = Math.round(w * 0.54)
-    const ih = Math.round(iw / 1.293)
-    const iy = y + 52
-    roundRect(ctx, x, iy, iw, ih, 16, "#f6f5f2")
-    roundRect(ctx, x + iw * 0.66, iy, iw * 0.2, ih * 0.78, 0, "#e2e5ea")
-    roundRect(ctx, x + 22, iy + 34, 96, 18, 4, "#d9dbe0")
-    roundRect(ctx, x + 22, iy + 96, 140, 14, 6, "#cfd2d8")
-    roundRect(ctx, x + 22, iy + 128, 170, 10, 5, "#dcdfe4")
-    roundRect(ctx, x + 22, iy + ih - 50, 90, 8, 4, "#dcdfe4")
-    const tx = x + iw + 28
-    const tw = w - iw - 28
-    const ty = iy + ih / 2 - 124
-    roundRect(ctx, tx, ty, 186, 30, 15, "rgba(168,199,250,0.14)")
-    roundRect(ctx, tx, ty + 44, tw, 20, 8, BRIGHT)
-    roundRect(ctx, tx, ty + 72, tw * 0.62, 20, 8, BRIGHT)
-    roundRect(ctx, tx, ty + 104, 190, 14, 6, BLUE)
-    for (let i = 0; i < 2; i++) {
-      roundRect(ctx, tx + i * 120, ty + 140, 70, 9, 4, DIM)
-      roundRect(ctx, tx + i * 120, ty + 158, 96, 13, 6, TEXT)
-    }
-    roundRect(ctx, tx, ty + 204, 196, 40, 20, "#004a77")
-    // the tracks (they wrap onto a second line), then the track's certificates between round arrows
-    let tx2 = x
-    let ry = iy + ih + 24
-    ;[208, 188, 214, 250].forEach((pw, i) => {
-      if (tx2 + pw > x + w) {
-        tx2 = x
-        ry += 44
-      }
-      roundRect(ctx, tx2, ry, pw, 36, 18, i === 0 ? "#a8c7fa" : SECONDARY)
-      tx2 += pw + 8
-    })
-    for (const cx of [x + 18, x + w - 18]) {
-      ctx.fillStyle = SECONDARY
-      ctx.beginPath()
-      ctx.arc(cx, ry + 100, 18, 0, Math.PI * 2)
-      ctx.fill()
-    }
-    for (let i = 0; i < 4; i++) roundRect(ctx, x + 48 + i * 134, ry + 52, 124, 96, 8, i === 0 ? "#f6f5f2" : "rgba(246,245,242,0.55)")
+  certificates(ctx, cx, floor) {
+    for (let i = 5; i > 0; i--) box(ctx, cx + 60 + i * 30, floor - 158 + i * 3, 80, 148 - i * 6, DIM)
+    box(ctx, cx - 116, floor - 172, 232, 172, SHOT)
   },
 }
 
-function chatTexture(topic, aspect) {
+// the answer's two columns, from `top`: the left one at SIDE, the right one at `rx`
+const RX = SIDE + 447
+const ANSWER = {
+  experience(ctx, top, edition, { accent }) {
+    box(ctx, SIDE, top, 47, 47, "#ffffff")
+    box(ctx, SIDE + 62, top + 2, 228, 20, INK)
+    box(ctx, SIDE + 62, top + 32, 220, 11, DIM)
+    for (let i = 0; i < 4; i++) {
+      const x = SIDE + (i % 2) * 205
+      const y = top + 74 + Math.floor(i / 2) * 80
+      box(ctx, x, y, 68, 30, accent)
+      box(ctx, x, y + 40, 96, 9, DIM)
+    }
+    for (let i = 0; i < Math.min(4, edition.experiences[0].images?.length ?? 0); i++) box(ctx, SIDE + i * 102, top + 226, 92, 57, SHOT)
+    box(ctx, RX, top, 493, 1, DIM)
+    box(ctx, RX, top + 16, 310, 14, INK)
+    lines(ctx, RX, top + 50, 470, 3, 23)
+    lines(ctx, RX + 18, top + 128, 452, 3, 23)
+    lines(ctx, RX + 18, top + 206, 440, 4, 23)
+  },
+  projects(ctx, top, { projects }) {
+    box(ctx, SIDE, top, Math.min(13 * projects[0].title.length, 380), 22, INK)
+    box(ctx, SIDE, top + 34, 110, 10, DIM)
+    lines(ctx, SIDE, top + 66, 392, 4, 25)
+    box(ctx, SIDE, top + 178, 118, 12, INK)
+    box(ctx, SIDE + 138, top + 178, 196, 12, INK)
+    box(ctx, RX, top, 493, 1, DIM)
+    box(ctx, RX, top + 16, 128, 14, INK)
+    lines(ctx, RX + 18, top + 52, 452, 4, 23)
+    lines(ctx, RX + 18, top + 156, 440, 3, 23)
+    lines(ctx, RX + 18, top + 235, 450, 3, 23)
+  },
+  certificates(ctx, top, { certificates: { tracks } }, { accent }) {
+    box(ctx, SIDE, top + 4, 262, 32, INK)
+    box(ctx, SIDE, top + 46, 244, 10, DIM)
+    tracks.slice(0, 4).forEach((t, i) => box(ctx, SIDE, top + 84 + i * 39, Math.min(8 * t.title.length, 400), 13, i ? DIM : INK))
+    box(ctx, SIDE, top + 84 + 20, Math.min(8 * tracks[0].title.length, 400), 3, accent)
+    box(ctx, SIDE, top + 246, 222, 12, INK)
+    box(ctx, SIDE, top + 274, 340, 10, DIM)
+    for (let i = 0; i < 5; i++) {
+      const y = top + 26 + i * 61
+      box(ctx, RX, y, 493, 1, DIM)
+      box(ctx, RX, y + 14, 240 + (i % 3) * 70, 13, i ? TEXT : accent)
+      box(ctx, RX, y + 38, 62, 9, DIM)
+    }
+  },
+}
+
+function chatTexture(topic, aspect, edition) {
   const h = Math.round(SITE_W / aspect)
+  const theme = themeOf(topic)
   return canvasTexture(SITE_W, h, (ctx, w) => {
-    ctx.fillStyle = BG
-    ctx.fillRect(0, 0, w, h)
-    const side = 304
-    const main = w - side
-    glow(ctx, side + main * 0.52, h * 0.8, main * 0.42, h * 0.5)
+    box(ctx, 0, 0, w, h, theme.bg)
 
-    // the sidebar: Phuc AI, New chat, the topics (this one open), the links, and the profile at the foot
-    ctx.fillStyle = SIDEBAR
-    ctx.fillRect(0, 0, side, h)
-    logoTile(ctx, 20, 20, 32)
-    roundRect(ctx, 64, 29, 72, 15, 6, TEXT)
-    roundRect(ctx, 260, 28, 16, 16, 4, DIM)
-    const row = (y, tw, active) => {
-      if (active) roundRect(ctx, 20, y, 264, 44, 22, "rgba(168,199,250,0.16)")
-      roundRect(ctx, 34, y + 12, 20, 20, 5, active ? "rgba(211,227,253,0.75)" : TEXT)
-      roundRect(ctx, 68, y + 15, tw, 14, 6, active ? "rgba(211,227,253,0.75)" : TEXT)
+    // the bar on top: Phuc AI, the topics (this one on) and Download CV, in the editions that have one
+    box(ctx, 32, 23, 82, 18, INK)
+    let x = 142
+    for (const t of edition.topics) {
+      const tw = Math.round(7.6 * t.nav.length)
+      box(ctx, x, 27, tw, 11, t.id === topic ? INK : DIM)
+      if (t.id === topic) box(ctx, x, 47, tw, 3, theme.accent)
+      x += tw + 26
     }
-    row(72, 72, false)
-    roundRect(ctx, 34, 146, 84, 12, 5, DIM)
-    ;[96, 118, 128, 132, 76, 92, 92].forEach((tw, i) => row(172 + i * 46, tw, i === TOPIC_ROW[topic]))
-    roundRect(ctx, 34, 514, 40, 12, 5, DIM)
-    ;[98, 60, 70].forEach((tw, i) => row(540 + i * 46, tw, false))
-    ctx.fillStyle = SIDEBAR
-    ctx.fillRect(0, h - 76, side, 76)
-    ctx.fillStyle = "#5a5f66"
-    ctx.beginPath()
-    ctx.arc(44, h - 40, 20, 0, Math.PI * 2)
-    ctx.fill()
-    roundRect(ctx, 76, h - 52, 104, 13, 5, TEXT)
-    roundRect(ctx, 76, h - 33, 150, 10, 5, DIM)
+    if (edition.profile.cvUrl) box(ctx, w - 32 - 146, 13, 146, 38, "#ffffff")
 
-    // the header's Download CV
-    roundRect(ctx, w - 16 - 152, 12, 152, 40, 20, "#004a77")
+    const band = Math.max(150, h * 0.25)
+    STAGE[topic]?.(ctx, w / 2, HEADER + band - 8, edition, theme)
 
-    // the conversation, cut off where the message box starts
-    const x0 = side + (main - 768) / 2 + 16
-    const bottom = h - 104
+    // the conversation, cut off where the ask bar starts
+    const ask = h - 24 - 56
     ctx.save()
     ctx.beginPath()
-    ctx.rect(side, 64, main, bottom - 64)
+    ctx.rect(0, HEADER + band, w, ask - 16 - HEADER - band)
     ctx.clip()
-    const qw = QUESTION_W[topic] ?? 320
-    roundRect(ctx, x0 + 736 - qw, 80, qw, 56, 28, CARD)
-    roundRect(ctx, x0 + 736 - qw + 24, 101, qw - 48, 14, 6, "rgba(227,227,227,0.7)")
-    logoTile(ctx, x0, 170, 32)
-    roundRect(ctx, x0 + 48, 177, 440, 15, 6, "rgba(227,227,227,0.7)")
-    const cardX = x0 + 48
-    const cardW = 688
-    roundRect(ctx, cardX, 216, cardW, h, 24, CARD)
-    CARD_BODY[topic]?.(ctx, cardX + 28, 244, cardW - 56)
+    box(ctx, SIDE, HEADER + band + 26, Math.round(7 * (edition.topicById[topic]?.question.length ?? 36)), 10, DIM)
+    ANSWER[topic]?.(ctx, HEADER + band + 58, edition, theme)
     ctx.restore()
 
-    // the message box and the line under it
-    roundRect(ctx, x0, h - 100, 736, 60, 30, CARD)
-    roundRect(ctx, x0 + 24, h - 77, 110, 14, 6, DIM)
-    roundRect(ctx, x0 + 216, h - 24, 304, 10, 5, DIM)
+    box(ctx, SIDE, ask, COLUMN, 56, "rgba(0,0,0,0.28)")
+    ctx.strokeStyle = theme.accent
+    ctx.lineWidth = 2
+    ctx.strokeRect(SIDE + 1, ask + 1, COLUMN - 2, 54)
+    box(ctx, SIDE + 54, ask + 22, 190, 12)
+    box(ctx, SIDE + COLUMN - 76, ask + 3, 73, 50, "#ffffff")
   })
 }
 
@@ -357,7 +322,7 @@ function chatTexture(topic, aspect) {
 // (the shader runs the bar along it), log lines (the shader types them in) and the hint to press E.
 const standbyInfo = (edition) => ({
   experience: { title: "Experience", lines: ["loading work history", "laying out the timeline", "ready"] },
-  projects: { title: "Projects", lines: [edition.copy.projectsLoading, "drawing the cards", "ready"] },
+  projects: { title: "Projects", lines: [edition.copy.projectsLoading, "placing screenshots", "ready"] },
   certificates: {
     title: "Certificates",
     lines: ["loading certificates", `${edition.certificates.certificateCount} from Coursera`, "ready"],
@@ -435,17 +400,47 @@ function plane(points, uvs) {
   return g
 }
 
-// The halo: a rectangle 1.7 times the glass, just in front of it. The spill: on the surface under the screen, from
-// the screen's foot outwards.
-function glowGeometry(corners, tv) {
+// The panel each screen sits in: how far it reaches beyond the glass, in metres (tools/house/office.py monitor()
+// and tv()).
+const PANEL_MARGIN = {
+  monitor: { side: 0.006, top: 0.006, bottom: 0.019 },
+  tv: { side: 0.008, top: 0.008, bottom: 0.012 },
+}
+// The bake took each panel's front face to be hidden behind the glass and deleted it, which left the margins
+// see-through. The bezel below fills them, just behind where that face was (so a re-bake that keeps the face simply
+// covers it) and short of the panel's rounded edge.
+const BEZEL = { colour: "#161618", depth: -0.0016, edge: 0.0025 } // colour: "mon_body" in office.py
+
+// The glass's corners pushed out by the margins `m` and moved `depth` along the screen's normal.
+function outline(corners, m, depth) {
+  const [bl, br, tr, tl] = corners.map((p) => new Vector3(...p))
+  const x = br.clone().sub(bl).normalize()
+  const y = tl.clone().sub(bl).normalize()
+  const z = new Vector3().crossVectors(x, y)
+  const at = (p, dx, dy) => p.clone().addScaledVector(x, dx).addScaledVector(y, dy).addScaledVector(z, depth)
+  return [at(bl, -m.side, -m.bottom), at(br, m.side, -m.bottom), at(tr, m.side, m.top), at(tl, -m.side, m.top)]
+}
+
+function bezelMesh(corners, m) {
+  const short = { side: m.side - BEZEL.edge, top: m.top - BEZEL.edge, bottom: m.bottom - BEZEL.edge }
+  return new Mesh(
+    plane(outline(corners, short, BEZEL.depth), [0, 0, 1, 0, 1, 1, 0, 1]),
+    new MeshBasicMaterial({ color: BEZEL.colour, toneMapped: false }),
+  )
+}
+
+// The halo: a rectangle 1.7 times the glass, centred on the panel and just in front of it. The spill: on the surface
+// under the screen, from the screen's foot outwards.
+function glowGeometry(corners, panel, tv) {
   const [bl, br, tr, tl] = corners.map((p) => new Vector3(...p))
   const right = br.clone().sub(bl)
   const up = tl.clone().sub(bl)
   const normal = new Vector3().crossVectors(right, up).normalize()
   const centre = bl.clone().add(br).add(tr).add(tl).multiplyScalar(0.25)
+  const middle = panel[0].clone().add(panel[2]).multiplyScalar(0.5)
   const k = 1.7
   const halo = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) =>
-    centre.clone().addScaledVector(right, (a * k) / 2).addScaledVector(up, (b * k) / 2).addScaledVector(normal, 0.003),
+    middle.clone().addScaledVector(right, (a * k) / 2).addScaledVector(up, (b * k) / 2).addScaledVector(normal, 0.003),
   )
   // the surface: the highest top a little in front of the screen
   const ahead = centre.clone().addScaledVector(normal, tv ? 0.14 : 0.25)
@@ -461,7 +456,8 @@ function glowGeometry(corners, tv) {
     foot.clone().addScaledVector(side, width / 2).addScaledVector(flat, depth),
     foot.clone().addScaledVector(side, -width / 2).addScaledVector(flat, depth),
   ]
-  return { halo: plane(halo, [0, 0, 1, 0, 1, 1, 0, 1]), spill: plane(spill, [0, 0, 1, 0, 1, 1, 0, 1]), inner: 1 / k }
+  const inner = [panel[0].distanceTo(panel[1]) / (right.length() * k), panel[0].distanceTo(panel[3]) / (up.length() * k)]
+  return { halo: plane(halo, [0, 0, 1, 0, 1, 1, 0, 1]), spill: plane(spill, [0, 0, 1, 0, 1, 1, 0, 1]), inner }
 }
 
 const GLOW = [0.55, 0.7, 1.0]
@@ -489,7 +485,7 @@ export function ScreenPower({ focusId, screenView, sim }) {
       SCREENS.map((h) => {
         const tv = h.id.startsWith("tv")
         const { geometry, aspect } = glassGeometry(h.corners)
-        const page = chatTexture(h.topic, aspect)
+        const page = chatTexture(h.topic, aspect, edition)
         const standby = standbyTexture(h.topic, aspect, edition)
         const material = new ShaderMaterial({
           uniforms: {
@@ -511,20 +507,22 @@ export function ScreenPower({ focusId, screenView, sim }) {
         const mesh = new Mesh(geometry, material)
         mesh.visible = false
         mesh.renderOrder = 1
-        const glow = glowGeometry(h.corners, tv)
-        const halo = new Mesh(glow.halo, glowMaterial(haloFragment, { uInner: { value: [glow.inner, glow.inner] } }))
+        const margin = PANEL_MARGIN[tv ? "tv" : "monitor"]
+        const bezel = bezelMesh(h.corners, margin)
+        const glow = glowGeometry(h.corners, outline(h.corners, margin, 0), tv)
+        const halo = new Mesh(glow.halo, glowMaterial(haloFragment, { uInner: { value: glow.inner } }))
         const spill = new Mesh(glow.spill, glowMaterial(spillFragment))
         halo.renderOrder = spill.renderOrder = 2
         halo.visible = spill.visible = false
         const centre = h.pos
-        return { id: h.id, tv, mesh, halo, spill, page, standby, centre, t: 0, wake: 0, hl: 0, since: 0, warm: 0 }
+        return { id: h.id, tv, mesh, bezel, halo, spill, page, standby, centre, t: 0, wake: 0, hl: 0, since: 0, warm: 0 }
       }),
     [shared, edition],
   )
   useEffect(
     () => () => {
       screens.forEach((s) => {
-        for (const m of [s.mesh, s.halo, s.spill]) {
+        for (const m of [s.mesh, s.bezel, s.halo, s.spill]) {
           m.geometry.dispose()
           m.material.dispose()
         }
@@ -573,6 +571,7 @@ export function ScreenPower({ focusId, screenView, sim }) {
       {screens.map((s) => (
         <group key={s.id}>
           <primitive object={s.mesh} />
+          <primitive object={s.bezel} />
           <primitive object={s.halo} />
           <primitive object={s.spill} />
         </group>

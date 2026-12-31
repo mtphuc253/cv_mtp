@@ -5,13 +5,11 @@ import Image from "next/image"
 import {
   Award,
   BadgeCheck,
-  Brain,
   CalendarDays,
   ChevronLeft,
   ChevronRight,
   Download,
   Facebook,
-  GitBranch,
   Github,
   GraduationCap,
   Languages,
@@ -21,78 +19,66 @@ import {
   MapPin,
   Medal,
   Phone,
-  Quote,
-  Sparkles,
   Trophy,
   Tv,
+  User,
   Wrench,
 } from "lucide-react"
 import { TechIcon } from "@/components/chat/tech-chip"
 import { useEdition } from "@/components/edition/edition-context"
-import { plural } from "@/data/certificates"
-import { Monogram } from "./monogram"
+import { certificateImage, plural, verifyUrl } from "@/data/certificates"
+import { formatPeriod } from "@/lib/utils"
 import { pageOwnsKey } from "./house-ui"
 
 // The pages of an opened book: white paper laid exactly over the 3D spread (its place on the page comes from
 // hero-book.jsx through `bookView`), turned like real pages: the leaf lifts at the outer edge, swings over the
 // gutter and lands on the other side. On a portrait phone the book shows one leaf at a time.
 //
-// Each book is printed in its cover's colour (`INK`): running heads with an icon, a chapter opener with a
-// drop cap, logo tiles for the tools, ornaments between sections.
+// Each book is printed in its cover's colour (`INK`) and set like a printed book: a ruled running head, a title, a
+// drop cap where a chapter opens, ruled tables and dotted leaders in place of boxes, the tools' own logos straight
+// on the paper, and a ruled folio.
 
 const PAGE_W = 460 // design width of one page, in CSS pixels; the page is scaled onto the book
 const TURN_MS = 760
 
-const INK = { about: "#1f3150", skills: "#7a2e22", education: "#24493a", contact: "#9a6a22" }
-const GOLD = "#b08d4a"
+const INK = { about: "#1f3150", skills: "#7a2e22", education: "#24493a", contact: "#7d551a" }
 const TEXT = "#3b342b"
 
 // ------------------------------------------------------------------------------------------------ type
 
+// The running head: which book you are in, in its ink. Like a printed book's, it sits at the outer side of the
+// page: left on a left page, right on a right one.
 function Running({ icon: Icon, ink, children }) {
   return (
-    <div className="flex items-center gap-2.5">
-      <span className="grid size-6 place-items-center rounded-full text-white" style={{ background: ink }}>
-        <Icon className="size-3.5" />
-      </span>
-      <span className="text-[10px] font-semibold uppercase tracking-[0.28em] text-[#9a8f7d]">{children}</span>
-      <span className="h-px flex-1 bg-[#e2d8c6]" />
-    </div>
+    <p className="flex items-center gap-2 border-b border-[#e7dfcf] pb-2 font-serif text-[13px] italic group-data-[side=right]/page:justify-end" style={{ color: ink }}>
+      <Icon className="size-3.5" />
+      {children}
+    </p>
   )
 }
 
-function Chapter({ number, ink, children }) {
-  return (
-    <div className="mt-6">
-      <p className="font-serif text-[13px] italic" style={{ color: ink }}>
-        Chapter {number}
-      </p>
-      <h2 className="mt-1 font-serif text-[31px] font-semibold leading-[1.1] tracking-tight text-[#1f1b16]">{children}</h2>
-    </div>
-  )
+function Title({ children }) {
+  return <h2 className="mt-6 font-serif text-[36px] font-semibold leading-[1.08] tracking-tight text-[#1f1b16]">{children}</h2>
 }
 
-function Section({ icon: Icon, ink, title, aside }) {
+function Section({ icon: Icon, ink, title }) {
   return (
-    <div className="mt-6 flex items-center gap-2.5">
-      <span className="grid size-8 place-items-center rounded-lg text-white shadow-[0_2px_6px_rgba(60,45,25,0.25)]" style={{ background: ink }}>
-        <Icon className="size-4" />
-      </span>
-      <h3 className="font-serif text-[19px] font-semibold text-[#1f1b16]">{title}</h3>
-      {aside && <span className="ml-auto text-[11px] font-semibold uppercase tracking-[0.16em] text-[#a0957f]">{aside}</span>}
-    </div>
+    <h3 className="mt-7 flex items-center gap-2.5 font-serif text-[19px] font-semibold text-[#1f1b16]">
+      <Icon className="size-[18px] shrink-0" style={{ color: ink }} />
+      {title}
+    </h3>
   )
 }
 
 function P({ children, className = "" }) {
-  return <p className={`mt-3 font-serif text-[15px] leading-[1.7] ${className}`} style={{ color: TEXT }}>{children}</p>
+  return <p className={`mt-3 text-pretty font-serif text-[15px] leading-[1.7] ${className}`} style={{ color: TEXT }}>{children}</p>
 }
 
 // The opening paragraph of a chapter, its first letter set large in the book's colour.
 function DropCap({ ink, children }) {
   return (
-    <p className="mt-4 font-serif text-[15px] leading-[1.7]" style={{ color: TEXT }}>
-      <span className="float-left mr-2 mt-1 font-serif text-[46px] font-semibold leading-[0.8]" style={{ color: ink }}>
+    <p className="mt-3 text-pretty font-serif text-[15px] leading-[1.7]" style={{ color: TEXT }}>
+      <span className="float-left mr-1.5 mt-1 font-serif text-[54px] font-semibold leading-[0.8]" style={{ color: ink }}>
         {children[0]}
       </span>
       {children.slice(1)}
@@ -100,37 +86,30 @@ function DropCap({ ink, children }) {
   )
 }
 
-function Ornament({ ink = GOLD, className = "mt-6" }) {
-  return (
-    <div className={`flex items-center justify-center gap-3 ${className}`} aria-hidden>
-      <span className="h-px w-14 bg-gradient-to-r from-transparent to-[#c9b48a]" />
-      <span className="size-1.5 rotate-45" style={{ background: ink }} />
-      <span className="size-2.5 rotate-45 border" style={{ borderColor: ink }} />
-      <span className="size-1.5 rotate-45" style={{ background: ink }} />
-      <span className="h-px w-14 bg-gradient-to-l from-transparent to-[#c9b48a]" />
-    </div>
-  )
-}
+// A dotted leader carrying the eye from a name to what goes with it.
+const Leader = () => <span aria-hidden className="h-0 min-w-4 flex-1 translate-y-[3px] border-b border-dotted border-[#c4b597]" />
 
-// A tool's logo on a dark tile, so white and coloured logos both read on the paper. Tools without a logo file
-// show their own `Icon` instead.
-function LogoTile({ name, Icon, size = "size-10", icon = "size-5" }) {
+// A tool's own logo, straight on the paper. Tools without one show their `Icon` in the text's colour.
+function Logo({ name, Icon, className }) {
   return (
-    <span className={`grid ${size} shrink-0 place-items-center rounded-lg bg-gradient-to-br from-[#2b241d] to-[#40352a] shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_2px_5px_rgba(40,30,20,0.25)]`}>
-      {Icon ? <Icon className={`${icon} text-[#f0dcb0]`} /> : <TechIcon name={name} className={icon} iconClassName="text-[#f0dcb0]" />}
+    <span aria-hidden className="grid shrink-0 place-items-center">
+      {Icon ? <Icon className={`text-[#3b342b] ${className}`} /> : <TechIcon name={name} onLight className={className} iconClassName="text-[#3b342b]" />}
     </span>
   )
 }
 
-function SkillTile({ item }) {
+// A table of tools: logo, name, and what it is for, lined up in columns.
+function SkillTable({ items }) {
   return (
-    <li className="flex items-center gap-2.5 rounded-xl border border-[#e7dfcf] bg-white/75 p-2 shadow-[0_1px_0_rgba(80,60,30,0.05)]">
-      <LogoTile name={item.name} Icon={item.icon} />
-      <span className="min-w-0">
-        <span className="block text-[13px] font-semibold leading-tight text-[#2a241d]">{item.name}</span>
-        <span className="mt-0.5 block text-[11px] leading-tight text-[#8a7f70]">{item.note}</span>
-      </span>
-    </li>
+    <ul className="mt-4 divide-y divide-[#ebe4d6] border-y border-[#ddd2bd]">
+      {items.map((item) => (
+        <li key={item.name} className="grid grid-cols-[1.25rem_minmax(0,10.5rem)_minmax(0,1fr)] items-center gap-x-3 py-[7px]">
+          <Logo name={item.name} Icon={item.icon} className="size-[18px]" />
+          <span className="font-serif text-[15px] leading-snug text-[#2a241d]">{item.name}</span>
+          <span className="text-[13px] leading-snug text-[#6f6556]">{item.note}</span>
+        </li>
+      ))}
+    </ul>
   )
 }
 
@@ -138,10 +117,8 @@ function IconList({ items, ink }) {
   return (
     <ul className="mt-3 space-y-2.5">
       {items.map(([Icon, text]) => (
-        <li key={text} className="flex items-start gap-3 font-serif text-[15px] leading-[1.55]" style={{ color: TEXT }}>
-          <span className="mt-0.5 grid size-6 shrink-0 place-items-center rounded-full border" style={{ borderColor: ink, color: ink }}>
-            <Icon className="size-3.5" />
-          </span>
+        <li key={text} className="flex items-start gap-3 text-pretty font-serif text-[15px] leading-[1.55]" style={{ color: TEXT }}>
+          <Icon className="mt-[3px] size-4 shrink-0" style={{ color: ink }} />
           {text}
         </li>
       ))}
@@ -149,18 +126,17 @@ function IconList({ items, ink }) {
   )
 }
 
-function LinkRow({ href, icon: Icon, ink, children, external = true }) {
+function LinkRow({ href, icon: Icon, ink, label, children, external = true }) {
   return (
     <a
       href={href}
       target={external ? "_blank" : undefined}
       rel={external ? "noopener noreferrer" : undefined}
-      className="mt-2.5 flex items-center gap-3 rounded-xl border border-[#e4dccd] bg-white/70 px-3 py-2 text-[14px] text-[#2c261f] transition-colors hover:border-[#b99b62] hover:bg-white"
+      className="group flex items-center gap-3 border-b border-[#e7dfcf] py-3 font-serif text-[15px] text-[#2c261f] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#3b342b]"
     >
-      <span className="grid size-8 shrink-0 place-items-center rounded-lg text-white" style={{ background: ink }}>
-        <Icon className="size-4" />
-      </span>
-      <span className="min-w-0 truncate">{children}</span>
+      <Icon className="size-4 shrink-0" style={{ color: ink }} />
+      {label && <span className="w-[4.5rem] shrink-0 text-[14px] italic text-[#6f6556]">{label}</span>}
+      <span className="min-w-0 truncate underline decoration-[#c4b597] underline-offset-4 group-hover:decoration-current">{children}</span>
     </a>
   )
 }
@@ -169,62 +145,67 @@ function LinkRow({ href, icon: Icon, ink, children, external = true }) {
 const toolItem = (t) => (typeof t === "string" ? { name: t } : t)
 
 const tools = (names) => (
-  <div className="mt-3 flex gap-1.5">
+  <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-2">
     {names.map(toolItem).map((t) => (
-      <LogoTile key={t.name} name={t.name} Icon={t.icon} size="size-8" icon="size-4" />
+      <li key={t.name} className="flex items-center gap-1.5 text-[12.5px] font-medium text-[#3b342b]">
+        <Logo name={t.name} Icon={t.icon} className="size-4" />
+        {t.name}
+      </li>
     ))}
-  </div>
+  </ul>
 )
 
 // ----------------------------------------------------------------------------------------------- books
 
-const makeAbout = ({ profile, copy, softSkills }) => {
+// Phuc's ways of working, each with the icon the edition gives it.
+const workingList = ({ softSkills, copy }) => softSkills.map((skill, i) => [copy.softSkillIcons[i], skill])
+
+const makeAbout = (edition) => {
+  const { profile, copy } = edition
   const ink = INK.about
   const [front, back, ai] = copy.aboutSections
+  const running = (
+    <Running icon={User} ink={ink}>
+      About me
+    </Running>
+  )
   return [
     [
+      // the frontispiece: the portrait, then the name under it
       <div key="a1" className="flex h-full flex-col items-center justify-center text-center">
-        <div className="rounded-full p-1.5" style={{ boxShadow: `0 0 0 1.5px ${GOLD}` }}>
-          <div className="relative size-32 overflow-hidden rounded-full shadow-[0_6px_24px_rgba(60,45,25,0.3)]" style={{ boxShadow: `0 0 0 4px ${ink}` }}>
-            <Image src={profile.avatar} alt={profile.name} fill sizes="128px" className="object-cover object-[center_40%]" />
+        <div className="border border-[#ddd2bd] bg-white p-2 shadow-[0_6px_18px_rgba(60,45,25,0.16)]">
+          <div className="relative h-[248px] w-[186px] overflow-hidden">
+            <Image src={profile.avatar} alt={profile.name} fill sizes="186px" className="object-cover object-[center_40%]" />
           </div>
         </div>
-        <h1 className="mt-6 font-serif text-[33px] font-semibold tracking-tight text-[#1f1b16]">{profile.name}</h1>
-        <p className="mt-1 text-[12px] font-semibold uppercase tracking-[0.24em]" style={{ color: GOLD }}>
+        <h1 className="mt-7 font-serif text-[33px] font-semibold tracking-tight text-[#1f1b16]">{profile.name}</h1>
+        <p className="mt-1 font-serif text-[16px] italic" style={{ color: ink }}>
           {profile.role}
         </p>
-        <p className="mt-3 inline-flex items-center gap-1.5 text-[13.5px] text-[#5c5346]">
+        <p className="mt-2 inline-flex items-center gap-1.5 text-[13px] text-[#5c5346]">
           <MapPin className="size-3.5" />
           {profile.location}
         </p>
-        <div className="mt-6 flex gap-2">
-          {copy.aboutPills.map(([Icon, label]) => (
-            <span key={label} className="inline-flex items-center gap-1.5 rounded-full border border-[#dcd2bf] bg-white/70 px-2.5 py-1 text-[11.5px] font-medium text-[#4a4236]">
-              <Icon className="size-3.5" style={{ color: ink }} />
-              {label}
-            </span>
-          ))}
-        </div>
-        <Ornament />
-        <Quote className="mt-5 size-5" style={{ color: GOLD }} />
-        <p className="mt-2 max-w-[310px] font-serif text-[16.5px] italic leading-relaxed text-[#4a4236]">{profile.maxim}</p>
+        <span aria-hidden className="mt-7 h-px w-14 shrink-0" style={{ background: ink }} />
+        <p className="mt-5 max-w-[300px] font-serif text-[16px] italic leading-relaxed text-[#4a4236]">“{profile.maxim}”</p>
       </div>,
       <div key="a2">
-        <Running icon={Sparkles} ink={ink}>
-          About me
-        </Running>
-        <Chapter number="I" ink={ink}>
-          Hello, I&apos;m {profile.shortName}.
-        </Chapter>
+        {running}
+        <Title>Hello, I&apos;m {profile.shortName}.</Title>
         <DropCap ink={ink}>{profile.summary}</DropCap>
-        <p className="mt-5 text-[10px] font-semibold uppercase tracking-[0.24em] text-[#9a8f7d]">At a glance</p>
-        <ul className="mt-2 divide-y divide-[#eae2d3] rounded-xl border border-[#e7dfcf] bg-white/70">
+        <h3 className="mt-7 font-serif text-[17px] font-semibold text-[#1f1b16]">At a glance</h3>
+        <ul className="mt-2 divide-y divide-[#e7dfcf] border-y border-[#e7dfcf]">
           {copy.aboutGlance.map(([Icon, label, names]) => (
-            <li key={label} className="flex items-center gap-3 px-3 py-2">
-              <Icon className="size-4 shrink-0" style={{ color: ink }} />
-              <span className="flex-1 text-[13.5px] font-semibold text-[#2a241d]">{label}</span>
+            <li key={label} className="grid grid-cols-[8.25rem_repeat(3,minmax(0,1fr))] items-center gap-x-2 py-3">
+              <span className="flex items-center gap-2 font-serif text-[14px] leading-tight text-[#2a241d]">
+                <Icon className="size-4 shrink-0" style={{ color: ink }} />
+                {label}
+              </span>
               {names.map(toolItem).map((t) => (
-                <LogoTile key={t.name} name={t.name} Icon={t.icon} size="size-7" icon="size-3.5" />
+                <span key={t.name} className="flex flex-col items-center gap-1.5 text-center text-[12.5px] font-medium leading-tight text-[#3b342b]">
+                  <Logo name={t.name} Icon={t.icon} className="size-[22px]" />
+                  {t.name}
+                </span>
               ))}
             </li>
           ))}
@@ -233,9 +214,7 @@ const makeAbout = ({ profile, copy, softSkills }) => {
     ],
     [
       <div key="a3">
-        <Running icon={Sparkles} ink={ink}>
-          About me
-        </Running>
+        {running}
         <Section icon={front.icon} ink={ink} title={front.title} />
         <P>{front.text}</P>
         {tools(front.tools)}
@@ -244,25 +223,18 @@ const makeAbout = ({ profile, copy, softSkills }) => {
         {tools(back.tools)}
       </div>,
       <div key="a4">
-        <Running icon={Sparkles} ink={ink}>
-          About me
-        </Running>
+        {running}
         <Section icon={ai.icon} ink={ink} title={ai.title} />
         <P>{ai.text}</P>
         {tools(ai.tools)}
-        <Section icon={Brain} ink={ink} title="How I work" />
-        <IconList
-          ink={ink}
-          items={[
-            [Brain, softSkills[0]],
-            [Sparkles, softSkills[1]],
-            [GitBranch, softSkills[2]],
-          ]}
-        />
+        <Section icon={User} ink={ink} title="How I work" />
+        <IconList ink={ink} items={workingList(edition)} />
         {profile.cvUrl && (
-          <LinkRow href={profile.cvUrl} icon={Download} ink={ink}>
-            Download my résumé (PDF)
-          </LinkRow>
+          <div className="mt-4 border-t border-[#e7dfcf]">
+            <LinkRow href={profile.cvUrl} icon={Download} ink={ink}>
+              Download my résumé (PDF)
+            </LinkRow>
+          </div>
         )}
       </div>,
     ],
@@ -271,86 +243,87 @@ const makeAbout = ({ profile, copy, softSkills }) => {
 
 // One leaf a group of tools (src/data/stack.js), after an opener with the contents; the book always ends on a
 // full spread, so an odd page count gets a closing endpaper.
-const makeSkills = ({ copy, stack, softSkills, english, certificates }) => {
+const makeSkills = (edition) => {
+  const { copy, stack, english, certificates } = edition
   const ink = INK.skills
   const { groups: stackGroups, toolCount } = stack
   const extras = copy.stackExtras
+  const running = (where) => (
+    <Running icon={Wrench} ink={ink}>
+      {where}
+    </Running>
+  )
   const groupPage = (g) => (
     <div key={g.id}>
-      <Running icon={Wrench} ink={ink}>
-        Skills · {g.area}
-      </Running>
-      <Section icon={g.icon} ink={ink} title={g.title} aside={`${g.items.length} tools`} />
-      <ul className="mt-4 grid grid-cols-2 gap-2">
-        {g.items.map((item) => (
-          <SkillTile key={item.name} item={item} />
-        ))}
-      </ul>
+      {running(g.area)}
+      <h2 className="mt-6 flex items-center gap-2.5 font-serif text-[24px] font-semibold leading-tight tracking-tight text-[#1f1b16]">
+        <g.icon className="size-[22px] shrink-0" style={{ color: ink }} />
+        {g.title}
+      </h2>
+      <SkillTable items={g.items} />
     </div>
   )
-  const contents = [...stackGroups.map((g) => [g.icon, g.title, g.area]), [Wrench, "Also in the kit", "More"], [Languages, "Languages & learning", "More"]]
+
+  // the contents, gathered under their parts, each entry with the page it opens on
+  const entries = [
+    ...stackGroups.map((g) => ({ part: g.area, icon: g.icon, title: g.title })),
+    { part: "More", icon: Wrench, title: "Also in the kit" },
+    { part: "More", icon: Languages, title: "Languages & learning" },
+  ].map((entry, i) => ({ ...entry, page: i + 2 }))
+  const parts = [...new Set(entries.map((e) => e.part))]
+
   const pages = [
     <div key="s-open">
-      <Running icon={Wrench} ink={ink}>
-        Skills
-      </Running>
-      <Chapter number="II" ink={ink}>
-        The toolbox
-      </Chapter>
+      {running("Skills")}
+      <Title>The toolbox</Title>
       <DropCap ink={ink}>{copy.skillsOpener(toolCount + extras.length)}</DropCap>
-      <p className="mt-5 text-[10px] font-semibold uppercase tracking-[0.24em] text-[#9a8f7d]">Contents</p>
-      <ol className="mt-2 space-y-1.5">
-        {contents.map(([Icon, title, area], i) => (
-          <li key={title} className="flex items-center gap-2.5 font-serif text-[14px] text-[#2a241d]">
-            <Icon className="size-3.5 shrink-0" style={{ color: ink }} />
-            <span>{title}</span>
-            <span className="text-[10px] font-sans font-semibold uppercase tracking-[0.14em] text-[#a99d86]">{area}</span>
-            <span className="mb-1 flex-1 border-b border-dotted border-[#c9bca3]" />
-            <span className="tabular-nums text-[#8a7f70]">{i + 2}</span>
-          </li>
+      {/* the contents as a table: the part at the left, its pages beside it */}
+      <div className="mt-5 divide-y divide-[#ebe4d6] border-y border-[#ddd2bd]">
+        {parts.map((part) => (
+          <div key={part} className="grid grid-cols-[5rem_minmax(0,1fr)] gap-x-3 py-2">
+            <p className="font-serif text-[14px] italic leading-6" style={{ color: ink }}>
+              {part}
+            </p>
+            <ol>
+              {entries
+                .filter((e) => e.part === part)
+                .map(({ icon: Icon, title, page }) => (
+                  <li key={title} className="flex items-center gap-2.5 font-serif text-[14px] leading-6 text-[#2a241d]">
+                    <Icon className="size-3.5 shrink-0" style={{ color: ink }} />
+                    <span>{title}</span>
+                    <Leader />
+                    <span className="tabular-nums text-[#6f6556]">{page}</span>
+                  </li>
+                ))}
+            </ol>
+          </div>
         ))}
-      </ol>
+      </div>
     </div>,
     ...stackGroups.map(groupPage),
     <div key="s-extra">
-      <Running icon={Wrench} ink={ink}>
-        Skills
-      </Running>
-      <Section icon={Wrench} ink={ink} title="Also in the kit" aside={`${extras.length} tools`} />
-      <ul className="mt-4 grid grid-cols-2 gap-2">
-        {extras.map((item) => (
-          <SkillTile key={item.name} item={item} />
-        ))}
-      </ul>
-      <Section icon={Brain} ink={ink} title="Ways of working" />
-      <IconList
-        ink={ink}
-        items={[
-          [Brain, softSkills[0]],
-          [Sparkles, softSkills[1]],
-          [GitBranch, softSkills[2]],
-        ]}
-      />
+      {running("More")}
+      <Section icon={Wrench} ink={ink} title="Also in the kit" />
+      <SkillTable items={extras} />
+      <Section icon={User} ink={ink} title="Ways of working" />
+      <IconList ink={ink} items={workingList(edition)} />
     </div>,
     <div key="s-learn">
-      <Running icon={Wrench} ink={ink}>
-        Skills
-      </Running>
+      {running("More")}
       <Section icon={Languages} ink={ink} title={english.title} />
       <P>{english.points[0]}</P>
       <Section icon={Award} ink={ink} title="Always learning" />
       <P>{copy.learning(certificates.certificateCount)}</P>
-      <div className="mt-4 flex items-center gap-3 rounded-xl border border-dashed border-[#cdbf9f] bg-[#f8f3e8] px-3.5 py-3 text-[13px] text-[#5c5346]">
-        <Tv className="size-5 shrink-0" style={{ color: ink }} />
-        Every certificate is on the TV in the corner of the room.
-      </div>
+      <p className="mt-6 flex items-start gap-3 font-serif text-[14px] italic text-[#5c5346]">
+        <Tv className="mt-0.5 size-4 shrink-0" style={{ color: ink }} />
+        Every certificate is on the TV in the corner of the&nbsp;room.
+      </p>
     </div>,
   ]
   if (pages.length % 2)
     pages.push(
-      <div key="s-end" className="flex h-full flex-col items-center justify-center">
-        <Ornament ink={ink} className="" />
-        <p className="mt-4 font-serif text-[16px] italic text-[#8a7f70]">Fin.</p>
+      <div key="s-end" className="flex h-full items-center justify-center">
+        <p className="font-serif text-[16px] italic text-[#6f6556]">Fin.</p>
       </div>,
     )
   const spreads = []
@@ -364,58 +337,94 @@ const makeEducation = ({ education, projects, certificates }) => {
   const capstone = projects.find((p) => p.capstone)
   const programmes = certificateTracks.filter((t) => t.kind)
   const others = certificateTracks.filter((t) => !t.kind)
-  const track = (t) => {
-    const Icon = t.icon
-    return (
-      <li key={t.id} className="flex gap-3 rounded-xl border border-[#e7dfcf] bg-white/70 p-2.5">
-        <span className="grid size-9 shrink-0 place-items-center rounded-lg text-white" style={{ background: ink }}>
-          <Icon className="size-4" />
-        </span>
-        <span className="min-w-0">
-          <span className="block text-[13.5px] font-semibold leading-snug text-[#2a241d]">{t.title}</span>
-          <span className="mt-0.5 block text-[11.5px] text-[#8a7f70]">
-            {t.org} · {t.kind ? t.date : `${t.courses.length} courses, ${t.year}`}
-          </span>
-        </span>
-      </li>
-    )
-  }
+  const running = (
+    <Running icon={GraduationCap} ink={ink}>
+      Education
+    </Running>
+  )
+  const trackList = (tracks) => (
+    <ul className="mt-2">
+      {tracks.map((t) => {
+        const Icon = t.icon
+        return (
+          <li key={t.id} className="flex gap-3 border-b border-[#e7dfcf] py-2.5">
+            <Icon className="mt-0.5 size-4 shrink-0" style={{ color: ink }} />
+            <span className="min-w-0">
+              <span className="block font-serif text-[14.5px] leading-snug text-[#2a241d]">{t.title}</span>
+              <span className="mt-0.5 block text-[12px] text-[#6f6556]">
+                {t.org}, {t.kind ? t.date : `${t.courses.length} courses, ${t.year}`}
+              </span>
+            </span>
+          </li>
+        )
+      })}
+    </ul>
+  )
+  const series = (
+    <>
+      <Section icon={Layers} ink={ink} title="Course series" />
+      {trackList(others)}
+      <p className="mt-6 flex items-start gap-3 font-serif text-[14px] italic text-[#5c5346]">
+        <Tv className="mt-0.5 size-4 shrink-0" style={{ color: ink }} />
+        Turn on the TV in the corner to see every certificate.
+      </p>
+    </>
+  )
+  // without a programme certificate to list, the series move up a page and the next one shows the certificates
+  const sheet = (
+    <>
+      <Section icon={BadgeCheck} ink={ink} title="The certificates" />
+      {others.map((t) => (
+        <div key={t.id} className="mt-4">
+          <p className="font-serif text-[13px] italic text-[#6f6556]">{t.title}</p>
+          <ul className="mt-1.5 grid grid-cols-4 gap-2">
+            {t.courses.map((c) => (
+              <li key={c.code}>
+                <a
+                  href={verifyUrl(c.code)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  title={c.title}
+                  className="block border border-[#ddd2bd] bg-white p-0.5 transition-colors hover:border-[#8a7c62] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#3b342b]"
+                >
+                  <Image src={certificateImage(c.code, true)} alt={`${c.title} certificate`} width={480} height={371} sizes="96px" className="h-auto w-full" />
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+      <p className="mt-4 font-serif text-[13px] italic text-[#6f6556]">Each one opens its verification page on Coursera.</p>
+    </>
+  )
+  const facts = [
+    [CalendarDays, "Years", formatPeriod(education.period)],
+    [Award, "GPA", education.gpa],
+    [MapPin, "Where", education.location],
+  ]
   return [
     [
       <div key="e1">
-        <Running icon={GraduationCap} ink={ink}>
-          Education
-        </Running>
-        <div className="mt-7 flex justify-center">
-          <div className="grid size-24 place-items-center rounded-full border-2 border-dashed p-1.5" style={{ borderColor: GOLD }}>
-            <div className="grid size-full place-items-center rounded-full text-white shadow-[0_4px_14px_rgba(30,50,40,0.35)]" style={{ background: ink }}>
-              <GraduationCap className="size-10" />
-            </div>
-          </div>
+        {running}
+        <div className="mt-10 text-center">
+          <GraduationCap className="mx-auto size-10" style={{ color: ink }} />
+          <h2 className="mt-5 font-serif text-[29px] font-semibold leading-tight text-[#1f1b16]">{education.degree}</h2>
+          <p className="mt-2 font-serif text-[18px] italic" style={{ color: ink }}>
+            {education.school}
+          </p>
         </div>
-        <h2 className="mt-5 text-center font-serif text-[27px] font-semibold leading-tight text-[#1f1b16]">{education.degree}</h2>
-        <p className="mt-1.5 text-center font-serif text-[18px] italic" style={{ color: ink }}>
-          {education.school}
-        </p>
-        <Ornament ink={ink} className="mt-5" />
-        <dl className="mt-5 divide-y divide-[#eae2d3] rounded-xl border border-[#e7dfcf] bg-white/70">
-          {[
-            [CalendarDays, "Years", education.period],
-            [Award, "GPA", education.gpa],
-            [MapPin, "Where", education.location],
-          ].map(([Icon, k, v]) => (
-            <div key={k} className="flex items-center gap-3 px-3.5 py-2.5">
+        <dl className="mt-9 divide-y divide-[#e7dfcf] border-y border-[#e7dfcf]">
+          {facts.map(([Icon, term, value]) => (
+            <div key={term} className="flex items-center gap-3 py-3">
               <Icon className="size-4 shrink-0" style={{ color: ink }} />
-              <dt className="w-14 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#9a8f7d]">{k}</dt>
-              <dd className="font-serif text-[15px] text-[#2c261f]">{v}</dd>
+              <dt className="w-14 font-serif text-[14px] italic text-[#6f6556]">{term}</dt>
+              <dd className="font-serif text-[15px] text-[#2c261f]">{value}</dd>
             </div>
           ))}
         </dl>
       </div>,
       <div key="e2">
-        <Running icon={GraduationCap} ink={ink}>
-          Education
-        </Running>
+        {running}
         <Section icon={Medal} ink={ink} title="Highlights" />
         <IconList ink={ink} items={education.highlights.map((h, i) => [i ? Trophy : Medal, h])} />
         {capstone && (
@@ -423,8 +432,10 @@ const makeEducation = ({ education, projects, certificates }) => {
             <Section icon={Trophy} ink={ink} title="Capstone project" />
             <p className="mt-3 font-serif text-[16px] font-semibold text-[#2c261f]">{capstone.title}</p>
             <P className="!mt-1">{capstone.subtitle}.</P>
-            <div className="relative mt-3 aspect-[16/10] overflow-hidden rounded-lg border-4 border-white shadow-[0_4px_14px_rgba(60,45,25,0.25)] [transform:rotate(-1.2deg)]">
-              <Image src={capstone.images[0]} alt={`${capstone.title} screen`} fill sizes="400px" className="object-cover object-top" />
+            <div className="mt-3 border border-[#ddd2bd] bg-white p-1.5">
+              <div className="relative aspect-video overflow-hidden">
+                <Image src={capstone.images[0]} alt={`${capstone.title} screen`} fill sizes="400px" className="object-cover object-top" />
+              </div>
             </div>
           </>
         )}
@@ -432,107 +443,78 @@ const makeEducation = ({ education, projects, certificates }) => {
     ],
     [
       <div key="e3">
-        <Running icon={GraduationCap} ink={ink}>
-          Education
-        </Running>
-        <Chapter number="III" ink={ink}>
-          Always learning
-        </Chapter>
+        {running}
+        <Title>Always learning</Title>
         <P>
           {programmeCount > 0 && `${plural(programmeCount, "programme certificate")} and `}
           {plural(courseCount, "course certificate")} from Coursera, earned alongside university.
         </P>
-        {programmes.length > 0 && (
+        {programmes.length > 0 ? (
           <>
             <Section icon={BadgeCheck} ink={ink} title={programmes.length === 1 ? "Programme completed" : "Programmes completed"} />
-            <ul className="mt-3 space-y-2">{programmes.map(track)}</ul>
+            {trackList(programmes)}
           </>
+        ) : (
+          series
         )}
       </div>,
       <div key="e4">
-        <Running icon={GraduationCap} ink={ink}>
-          Education
-        </Running>
-        <Section icon={Layers} ink={ink} title="Course series" />
-        <ul className="mt-3 space-y-2">{others.map(track)}</ul>
-        <div className="mt-5 flex items-center gap-3 rounded-xl border border-dashed border-[#cdbf9f] bg-[#f8f3e8] px-3.5 py-3 text-[13px] text-[#5c5346]">
-          <Tv className="size-5 shrink-0" style={{ color: ink }} />
-          Turn on the TV in the corner to see every certificate.
-        </div>
+        {running}
+        {programmes.length > 0 ? series : sheet}
       </div>,
     ],
   ]
 }
 
+// the last part of a profile's address: its handle
+const handle = (url) => url.split("/").filter(Boolean).pop()
+
 const makeContact = ({ profile }) => {
   const ink = INK.contact
+  const running = (
+    <Running icon={Mail} ink={ink}>
+      Contact
+    </Running>
+  )
   return [
     [
       <div key="c1">
-        <Running icon={Mail} ink={ink}>
-          Contact
-        </Running>
-        <Chapter number="IV" ink={ink}>
-          Let&apos;s talk.
-        </Chapter>
-        <DropCap ink={ink}>The quickest way to reach me is by email. I&apos;m based in Ho Chi Minh City; write, call or find me on the links opposite.</DropCap>
-        <LinkRow href={`mailto:${profile.email}`} icon={Mail} ink={ink} external={false}>
-          {profile.email}
-        </LinkRow>
-        <LinkRow href={profile.phoneHref} icon={Phone} ink={ink} external={false}>
-          {profile.phone}
-        </LinkRow>
-        <LinkRow href={`https://maps.google.com/?q=${encodeURIComponent(profile.location)}`} icon={MapPin} ink={ink}>
-          {profile.location}
-        </LinkRow>
-        <Ornament ink={ink} className="mt-7" />
-      </div>,
-      // the back of a postcard: a stamp, a postmark, the address lines
-      <div key="c2" className="relative h-full">
-        <div className="flex items-start justify-between">
-          <div>
-            <p className="font-serif text-[22px] italic text-[#2a241d]">Post card</p>
-            <p className="mt-0.5 text-[10px] font-semibold uppercase tracking-[0.28em] text-[#9a8f7d]">From Ho Chi Minh City</p>
-          </div>
-          <div className="relative">
-            <div className="grid size-[74px] rotate-3 place-items-center border-[3px] border-dotted border-[#cbb894] bg-[#f6ecd8] p-1.5">
-              <div className="grid size-full place-items-center bg-white">
-                <Monogram className="size-9" />
-              </div>
-            </div>
-            <div
-              className="absolute -left-10 top-8 grid size-16 -rotate-12 place-items-center rounded-full border-2 text-center text-[7.5px] font-bold uppercase leading-tight tracking-[0.12em] opacity-70"
-              style={{ borderColor: ink, color: ink }}
-            >
-              Mai Tan Phuc
-              <br />
-              Ho Chi Minh
-              <br />
-              City
-            </div>
-          </div>
-        </div>
-        <p className="mt-6 text-[10px] font-semibold uppercase tracking-[0.24em] text-[#9a8f7d]">Find me online</p>
-        <LinkRow href={profile.socials.github} icon={Github} ink={ink}>
-          GitHub · mtphuc253
-        </LinkRow>
-        <LinkRow href={profile.socials.linkedin} icon={Linkedin} ink={ink}>
-          LinkedIn
-        </LinkRow>
-        <LinkRow href={profile.socials.facebook} icon={Facebook} ink={ink}>
-          Facebook
-        </LinkRow>
-        {profile.cvUrl && (
-          <LinkRow href={profile.cvUrl} icon={Download} ink={ink}>
-            Download my résumé (PDF)
+        {running}
+        <Title>Let&apos;s talk.</Title>
+        <DropCap ink={ink}>The quickest way to reach me is by email. I&apos;m based in Ho Chi Minh City; write, call or find me on GitHub, LinkedIn or Facebook.</DropCap>
+        <div className="mt-4 border-t border-[#e7dfcf]">
+          <LinkRow href={`mailto:${profile.email}`} icon={Mail} ink={ink} label="Email" external={false}>
+            {profile.email}
           </LinkRow>
-        )}
-        <div className="mt-6 space-y-5" aria-hidden>
-          <div className="h-px bg-[#d9cdb6]" />
-          <div className="h-px bg-[#d9cdb6]" />
+          <LinkRow href={profile.phoneHref} icon={Phone} ink={ink} label="Phone" external={false}>
+            {profile.phone}
+          </LinkRow>
+          <LinkRow href={`https://maps.google.com/?q=${encodeURIComponent(profile.location)}`} icon={MapPin} ink={ink} label="Based in">
+            {profile.location}
+          </LinkRow>
         </div>
-        <p className="mt-4 text-right font-serif text-[22px] italic" style={{ color: ink }}>
-          — {profile.shortName}
+      </div>,
+      <div key="c2" className="flex h-full flex-col">
+        {running}
+        <h3 className="mt-6 font-serif text-[19px] font-semibold text-[#1f1b16]">Find me online</h3>
+        <div className="mt-3 border-t border-[#e7dfcf]">
+          <LinkRow href={profile.socials.github} icon={Github} ink={ink} label="GitHub">
+            {handle(profile.socials.github)}
+          </LinkRow>
+          <LinkRow href={profile.socials.linkedin} icon={Linkedin} ink={ink} label="LinkedIn">
+            in/{handle(profile.socials.linkedin)}
+          </LinkRow>
+          <LinkRow href={profile.socials.facebook} icon={Facebook} ink={ink} label="Facebook">
+            {handle(profile.socials.facebook)}
+          </LinkRow>
+          {profile.cvUrl && (
+            <LinkRow href={profile.cvUrl} icon={Download} ink={ink} label="Résumé">
+              Download (PDF)
+            </LinkRow>
+          )}
+        </div>
+        <p className="mt-auto text-right font-serif text-[26px] italic" style={{ color: ink }}>
+          {profile.shortName}
         </p>
       </div>,
     ],
@@ -556,10 +538,14 @@ function Page({ side, number, children }) {
       ? "linear-gradient(to left, rgba(80,60,30,0.16), rgba(80,60,30,0) 9%), linear-gradient(to right, rgba(80,60,30,0.05), rgba(80,60,30,0) 4%)"
       : "linear-gradient(to right, rgba(80,60,30,0.16), rgba(80,60,30,0) 9%), linear-gradient(to left, rgba(80,60,30,0.05), rgba(80,60,30,0) 4%)"
   return (
-    <div className="relative h-full w-full overflow-hidden bg-[#fdfbf6]" style={{ backgroundImage: shade }}>
-      <div className={`h-full overflow-y-auto px-11 pb-12 pt-10 ${side === "left" ? "pr-12" : "pl-12"}`}>{children}</div>
+    <div data-side={side} className="group/page relative h-full w-full overflow-hidden bg-[#fdfbf6]" style={{ backgroundImage: shade }}>
+      {/* the text block ends above the folio's rule; anything longer scrolls inside it */}
+      <div className={`absolute inset-x-0 bottom-11 top-0 overflow-y-auto px-11 pb-1 pt-10 ${side === "left" ? "pr-12" : "pl-12"}`}>{children}</div>
       {number != null && (
-        <span className={`pointer-events-none absolute bottom-4 font-serif text-[12px] text-[#a0957f] ${side === "left" ? "left-11" : "right-11"}`}>{number}</span>
+        <>
+          <span aria-hidden className={`pointer-events-none absolute bottom-9 h-px bg-[#e7dfcf] ${side === "left" ? "left-11 right-12" : "left-12 right-11"}`} />
+          <span className={`pointer-events-none absolute bottom-3.5 font-serif text-[12px] text-[#6f6556] ${side === "left" ? "left-11" : "right-11"}`}>{number}</span>
+        </>
       )}
     </div>
   )
@@ -572,10 +558,12 @@ export function PaperBook({ topic, bookView, onClose }) {
   const inner = useRef(null)
   const [ready, setReady] = useState(false)
   const [single, setSingle] = useState(false)
-  const [at, setAt] = useState(0)
-  const [turn, setTurn] = useState(null) // { from, to, dir }
+  const [page, setPage] = useState(0) // the first page in view, so turning the phone round keeps your place
+  const [turn, setTurn] = useState(null) // { from, to, dir, single }
   const pages = spreads.flat()
   const count = single ? pages.length : spreads.length
+  const at = single ? page : Math.floor(page / 2) // counted in leaves on a phone, in spreads elsewhere
+  const turning = turn?.single === single ? turn : null // a leaf in the air is dropped if the layout changes
 
   // Follow the spread on the page every frame (it is still while you read, but follows a resize).
   useEffect(() => {
@@ -623,13 +611,13 @@ export function PaperBook({ topic, bookView, onClose }) {
       if (turn) return
       const to = at + dir
       if (to < 0 || to >= count) return
-      setTurn({ from: at, to, dir })
+      setTurn({ from: at, to, dir, single })
       setTimeout(() => {
-        setAt(to)
+        setPage(single ? to : to * 2)
         setTurn(null)
       }, TURN_MS)
     },
-    [at, count, turn],
+    [at, count, single, turn],
   )
 
   useEffect(() => {
@@ -648,7 +636,7 @@ export function PaperBook({ topic, bookView, onClose }) {
 
   let body
   if (single) {
-    const k = turn ? turn.to : at
+    const k = turning ? turning.to : at
     body = (
       <div key={k} className="h-full w-full animate-[fadeIn_.35s_ease-out]">
         <Page side="right" number={k + 1}>
@@ -657,13 +645,13 @@ export function PaperBook({ topic, bookView, onClose }) {
       </div>
     )
   } else {
-    const from = spreadOf(turn ? turn.from : at)
-    const to = spreadOf(turn ? turn.to : at)
-    const fwd = turn?.dir > 0
-    const leftBase = turn ? (fwd ? from[0] : to[0]) : from[0]
-    const rightBase = turn ? (fwd ? to[1] : from[1]) : from[1]
-    const leftNum = turn ? (fwd ? num(turn.from, "left") : num(turn.to, "left")) : num(at, "left")
-    const rightNum = turn ? (fwd ? num(turn.to, "right") : num(turn.from, "right")) : num(at, "right")
+    const from = spreadOf(turning ? turning.from : at)
+    const to = spreadOf(turning ? turning.to : at)
+    const fwd = turning?.dir > 0
+    const leftBase = turning ? (fwd ? from[0] : to[0]) : from[0]
+    const rightBase = turning ? (fwd ? to[1] : from[1]) : from[1]
+    const leftNum = turning ? (fwd ? num(turning.from, "left") : num(turning.to, "left")) : num(at, "left")
+    const rightNum = turning ? (fwd ? num(turning.to, "right") : num(turning.from, "right")) : num(at, "right")
     body = (
       <div className="relative flex h-full w-full [perspective:2600px]">
         <div className="h-full w-1/2">
@@ -676,18 +664,18 @@ export function PaperBook({ topic, bookView, onClose }) {
             {rightBase}
           </Page>
         </div>
-        {turn && (
+        {turning && (
           <div
             className={`absolute top-0 h-full w-1/2 [transform-style:preserve-3d] ${fwd ? "left-1/2 origin-left animate-[leafForward_760ms_cubic-bezier(.45,.05,.3,1)_forwards]" : "left-0 origin-right animate-[leafBack_760ms_cubic-bezier(.45,.05,.3,1)_forwards]"}`}
           >
             <div className="absolute inset-0 [backface-visibility:hidden]">
-              <Page side={fwd ? "right" : "left"} number={fwd ? num(turn.from, "right") : num(turn.from, "left")}>
+              <Page side={fwd ? "right" : "left"} number={fwd ? num(turning.from, "right") : num(turning.from, "left")}>
                 {fwd ? from[1] : from[0]}
               </Page>
               <div className="pointer-events-none absolute inset-0 animate-[leafShade_760ms_ease-in-out_forwards] bg-gradient-to-r from-black/0 to-black/25" />
             </div>
             <div className="absolute inset-0 [backface-visibility:hidden] [transform:rotateY(180deg)]">
-              <Page side={fwd ? "left" : "right"} number={fwd ? num(turn.to, "left") : num(turn.to, "right")}>
+              <Page side={fwd ? "left" : "right"} number={fwd ? num(turning.to, "left") : num(turning.to, "right")}>
                 {fwd ? to[0] : to[1]}
               </Page>
             </div>
@@ -697,8 +685,9 @@ export function PaperBook({ topic, bookView, onClose }) {
     )
   }
 
+  // an arrow at the end of the book dims but keeps taking the tap, so it never falls through and closes the book
   const btn =
-    "pointer-events-auto grid size-11 place-items-center rounded-full border border-white/15 bg-black/55 text-white shadow-lg backdrop-blur-md transition-all hover:bg-black/80 disabled:pointer-events-none disabled:opacity-0"
+    "grid size-11 place-items-center rounded-full border border-white/15 bg-black/55 text-white shadow-lg backdrop-blur-md transition-colors hover:bg-black/80 disabled:cursor-default disabled:opacity-35 disabled:hover:bg-black/55"
   return (
     <>
       <div
@@ -712,15 +701,19 @@ export function PaperBook({ topic, bookView, onClose }) {
       </div>
       {ready && (
         <div className="pointer-events-none absolute inset-x-0 bottom-5 flex items-center justify-center gap-4">
-          <button type="button" className={btn} onClick={() => go(-1)} disabled={at === 0 || Boolean(turn)} aria-label="Previous page">
-            <ChevronLeft className="size-5" />
-          </button>
-          <span className="pointer-events-none rounded-full bg-black/55 px-3 py-1.5 text-xs tabular-nums text-white/85 backdrop-blur-md">
-            {(turn ? turn.to : at) + 1} / {count}
-          </span>
-          <button type="button" className={btn} onClick={() => go(1)} disabled={at >= count - 1 || Boolean(turn)} aria-label="Next page">
-            <ChevronRight className="size-5" />
-          </button>
+          {count > 1 && (
+            <div className="pointer-events-auto flex items-center gap-2">
+              <button type="button" className={btn} onClick={() => go(-1)} disabled={at === 0} aria-label="Previous page">
+                <ChevronLeft className="size-5" />
+              </button>
+              <span className="rounded-full bg-black/55 px-3 py-1.5 text-xs tabular-nums text-white/85 backdrop-blur-md">
+                {(turning ? turning.to : at) + 1} / {count}
+              </span>
+              <button type="button" className={btn} onClick={() => go(1)} disabled={at >= count - 1} aria-label="Next page">
+                <ChevronRight className="size-5" />
+              </button>
+            </div>
+          )}
           <button type="button" onClick={onClose} className="pointer-events-auto rounded-full border border-white/15 bg-black/55 px-4 py-2.5 text-xs font-medium text-white backdrop-blur-md hover:bg-black/80">
             Close the book
           </button>

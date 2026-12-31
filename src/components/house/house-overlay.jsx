@@ -37,12 +37,19 @@ function useTracked(labelView, refs, ids, extra) {
   }, [labelView, refs, ids, extra])
 }
 
+// How far to move something `w` wide, centred on `x`, to keep it on a narrow screen. What it stands on stays put.
+const nudge = (x, w) => {
+  const inset = Math.max(0, w / 2 + 4 - x) + Math.min(0, window.innerWidth - 4 - w / 2 - x)
+  return Math.max(1 - w / 2, Math.min(w / 2 - 1, inset))
+}
+
 // The point a label stands on: a thin stem and a dot. The stem grows by `--lift` when the label has to stand
-// higher to keep clear of another one.
+// higher to keep clear of another one, and starts 10px under the label, so it still meets the round end of a
+// label that was pushed in from the edge of the screen.
 function Stem({ active }) {
   return (
     <>
-      <span className={`h-[calc(0.625rem+var(--lift,0px))] w-px ${active ? "bg-amber-300" : "bg-white/70"}`} />
+      <span className={`-mt-2.5 h-[calc(1.25rem+var(--lift,0px))] w-px ${active ? "bg-amber-300" : "bg-white/70"}`} />
       <span className={`size-1.5 rounded-full bg-amber-300 ${active ? "shadow-[0_0_0_4px_rgba(252,211,77,0.5)]" : "shadow-[0_0_0_3px_rgba(252,211,77,0.3)]"}`} />
     </>
   )
@@ -139,7 +146,9 @@ function HotspotLabels({ labelView, target, onFocus }) {
       for (const it of shown) {
         const w = (it.pill?.offsetWidth ?? 100) * (it.id === targetRef.current ? 1.1 : 1)
         const h = (it.pill?.offsetHeight ?? 28) * (it.id === targetRef.current ? 1.1 : 1)
-        const left = it.p.x - w / 2
+        const shift = nudge(it.p.x, w)
+        if (it.pill) it.pill.style.translate = shift ? `${shift.toFixed(1)}px 0` : ""
+        const left = it.p.x + shift - w / 2
         const base = it.p.y - 16 - h // the pill's top with the short stem
         let want = 0
         for (let k = 0; k < placed.length + 1; k++) {
@@ -154,10 +163,15 @@ function HotspotLabels({ labelView, target, onFocus }) {
         const next = cur + (want - cur) * 0.25
         lift.current[it.id] = next
         it.el.style.setProperty("--lift", `${next.toFixed(1)}px`)
-        // a lifted label goes behind the ones it stands over, so its long stem never crosses their text
-        it.el.style.zIndex = it.id === targetRef.current ? "60" : String(Math.max(1, 40 - Math.round(next / 8)))
+        it.top = base - next
         it.el.style.transform = `translate3d(${it.p.x}px, ${it.p.y}px, 0) translate(-50%, -100%)`
       }
+      // Stems hang downwards, so a label goes behind every one below it: no stem then crosses another's text.
+      shown
+        .sort((a, b) => a.top - b.top)
+        .forEach((it, i) => {
+          it.el.style.zIndex = it.id === targetRef.current ? "60" : String(i + 1)
+        })
       raf = requestAnimationFrame(tick)
     }
     tick()
@@ -183,13 +197,13 @@ function HotspotLabels({ labelView, target, onFocus }) {
           ref={(el) => {
             pills.current[h.id] = el
           }}
-          className={`inline-flex origin-bottom items-center gap-1.5 whitespace-nowrap rounded-full bg-amber-300 py-1 pl-1 text-[12px] font-semibold text-zinc-950 shadow-lg transition-all duration-200 group-hover:scale-105 group-hover:bg-amber-200 ${
-            active ? "scale-110 pr-1 ring-2 ring-white shadow-[0_0_16px_rgba(252,211,77,0.85)]" : "pr-3 ring-1 ring-black/10"
+          className={`relative z-[1] inline-flex origin-bottom items-center gap-1.5 whitespace-nowrap rounded-full bg-amber-300 py-1 pl-1 text-[12px] font-semibold text-zinc-950 shadow-lg transition-all duration-200 group-hover:scale-105 group-hover:bg-amber-200 ${
+            active ? "scale-110 pr-3 md:pr-1 ring-2 ring-white shadow-[0_0_16px_rgba(252,211,77,0.85)]" : "pr-3 ring-1 ring-black/10"
           }`}
         >
           <span className="grid size-5 place-items-center rounded-full bg-zinc-950 text-amber-300">{Icon ? <Icon className="size-3" /> : null}</span>
           {h.label}
-          {active && <Kbd className="bg-zinc-950 text-amber-200">E</Kbd>}
+          {active && <Kbd className="hidden bg-zinc-950 text-amber-200 md:inline">E</Kbd>}
         </span>
         <Stem active={active} />
       </button>
@@ -203,7 +217,12 @@ function HotspotLabels({ labelView, target, onFocus }) {
 function LampToolbar({ labelView, lamp, state, onLamp }) {
   const refs = useRef({})
   const ids = useMemo(() => [lamp.id], [lamp.id])
-  useTracked(labelView, refs, ids)
+  const keepOnScreen = useCallback((id, p, el) => {
+    const bar = el.firstElementChild
+    bar.style.translate = `${nudge(p.x, bar.offsetWidth).toFixed(1)}px 0`
+    return true
+  }, [])
+  useTracked(labelView, refs, ids, keepOnScreen)
   const set = (strength) => onLamp(lamp.group, { strength: Math.min(MAX_STRENGTH, Math.max(0.1, strength)), on: true })
   const small = "grid size-6 place-items-center rounded-full bg-black/10 transition hover:bg-black/20 disabled:opacity-30"
 
@@ -215,7 +234,7 @@ function LampToolbar({ labelView, lamp, state, onLamp }) {
       style={{ visibility: "hidden" }}
       className="absolute left-0 top-0 z-[70] flex flex-col items-center will-change-transform"
     >
-      <div className="pointer-events-auto flex animate-[fadeUp_.25s_ease-out] items-center gap-1.5 rounded-full bg-amber-300 py-1 pl-1 pr-2.5 text-[12px] font-semibold text-zinc-950 shadow-lg ring-1 ring-black/10">
+      <div className="pointer-events-auto relative z-[1] flex animate-[fadeUp_.25s_ease-out] items-center gap-1.5 rounded-full bg-amber-300 py-1 pl-1 pr-2.5 text-[12px] font-semibold text-zinc-950 shadow-lg ring-1 ring-black/10">
         <button
           type="button"
           onClick={() => onLamp(lamp.group, { on: !state.on })}
@@ -283,21 +302,37 @@ function MochiBubble({ labelView }) {
 
 // ------------------------------------------------------------------------------------------------ the guide
 
-// How to play, in one short line.
+// How to play: the keys as keys, the mouse in words, spaced apart.
+const GUIDE = {
+  first: [
+    ["WASD", "move"],
+    [null, "Mouse to look, aim with the centre"],
+    ["E", "or click to use"],
+    ["Space", "jump, twice for higher"],
+    ["Esc", "free the mouse"],
+    ["V", "room view"],
+  ],
+  room: [
+    [null, "Click the floor to walk"],
+    ["WASD", "move"],
+    ["Space", "jump, twice for higher"],
+    ["E", "use"],
+    [null, "Click a label to look closer"],
+    [null, "Drag to turn, wheel to zoom"],
+    ["V", "Mochi's eyes"],
+  ],
+}
+
 function ControlsGuide({ view }) {
-  const B = ({ children }) => <b className="font-bold">{children}</b>
   return (
-    <p className="rounded-full bg-amber-300 px-3.5 py-1 text-xs font-medium text-zinc-950 shadow-lg ring-1 ring-black/10">
-      {view === "first" ? (
-        <>
-          <B>WASD</B> to move · Mouse to look, aim with the centre · <B>Click</B> or <B>E</B> to use · <B>Space</B> to jump, again in the air to jump higher · <B>Esc</B> frees the mouse · <B>V</B> room view
-        </>
-      ) : (
-        <>
-          Click the floor to walk · <B>WASD</B> · <B>Space</B> to jump (twice to jump higher) · <B>E</B> to use · Click a label to look closer · Drag to turn, wheel to zoom · <B>V</B> Mochi&apos;s eyes
-        </>
-      )}
-    </p>
+    <ul className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 rounded-2xl bg-amber-300 px-4 py-1.5 text-xs font-medium text-zinc-950 shadow-lg ring-1 ring-black/10">
+      {GUIDE[view === "first" ? "first" : "room"].map(([key, action]) => (
+        <li key={action} className="flex items-center gap-1.5 whitespace-nowrap">
+          {key && <Kbd>{key}</Kbd>}
+          {action}
+        </li>
+      ))}
+    </ul>
   )
 }
 
@@ -354,7 +389,7 @@ export function HouseOverlay({
         </div>
       )}
       {!focus && first && !aiming && (
-        <p className="absolute left-1/2 top-[56%] -translate-x-1/2 rounded-full bg-amber-300 px-3 py-1 text-xs font-semibold text-zinc-950 shadow-lg">
+        <p className="absolute left-1/2 top-[56%] hidden -translate-x-1/2 whitespace-nowrap rounded-full md:block bg-amber-300 px-3 py-1 text-xs font-semibold text-zinc-950 shadow-lg">
           Click to aim with the mouse
         </p>
       )}
@@ -367,14 +402,16 @@ export function HouseOverlay({
               onClick={onUse}
               className="pointer-events-auto inline-flex animate-[fadeUp_.25s_ease-out] items-center gap-2 rounded-full bg-amber-300 px-4 py-2 text-sm font-semibold text-zinc-950 shadow-lg transition-transform hover:scale-105"
             >
-              <Kbd className="bg-zinc-950 text-amber-200">E</Kbd>
-              {targetHotspot ? `Open · ${targetHotspot.label}` : `${lampState.on ? "Turn off" : "Turn on"} · ${targetLamp.label}`}
+              <Kbd className="hidden bg-zinc-950 text-amber-200 md:inline">E</Kbd>
+              {targetHotspot ? `Open ${targetHotspot.label}` : `${lampState.on ? "Turn off" : "Turn on"} the ${targetLamp.label.toLowerCase()}`}
             </button>
           )}
           <div className="hidden md:block">
             <ControlsGuide view={view} />
           </div>
-          <p className="rounded-full bg-amber-300 px-3 py-1 text-xs font-medium text-zinc-950 shadow-lg md:hidden">Tap the floor to walk, tap a label to open</p>
+          <p className="rounded-full bg-amber-300 px-3 py-1 text-xs font-medium text-zinc-950 shadow-lg md:hidden">
+            {first ? "Drag to look around" : "Tap the floor to walk, tap a label to open"}
+          </p>
         </div>
       )}
       {/* phones have no Space bar */}
@@ -401,7 +438,7 @@ export function HouseOverlay({
               <button type="button" onClick={onClose} className={amberButton}>
                 <X className="size-3.5" />
                 Back to the room
-                <Kbd>Esc</Kbd>
+                <Kbd className="hidden bg-black/15 md:inline">Esc</Kbd>
               </button>
               <span className="hidden items-center gap-1 rounded-full bg-amber-300 px-3 py-2 text-xs font-medium text-zinc-950 shadow-lg md:inline-flex">
                 <Kbd>A</Kbd>
@@ -422,7 +459,8 @@ export function HouseOverlay({
   )
 }
 
-// Big round arrows on the sides: to the previous / next thing in the room, named on hover.
+// Big round arrows on the sides: to the previous / next thing in the room, named on hover. On a phone they sit
+// beside "Back to the room", clear of the page that fills the screen.
 function SideButton({ dir, hotspot, onStep }) {
   const { topicById } = useEdition()
   const Icon = topicById[hotspot.topic]?.icon
@@ -432,9 +470,9 @@ function SideButton({ dir, hotspot, onStep }) {
       type="button"
       onClick={() => onStep(dir)}
       aria-label={`${dir < 0 ? "Previous" : "Next"}: ${hotspot.label}`}
-      className={`group pointer-events-auto absolute top-1/2 z-10 flex -translate-y-1/2 items-center gap-2 ${dir < 0 ? "left-2 flex-row" : "right-2 flex-row-reverse"}`}
+      className={`group pointer-events-auto absolute top-[11px] z-10 flex items-center gap-2 md:top-1/2 md:-translate-y-1/2 ${dir < 0 ? "left-2 flex-row" : "right-2 flex-row-reverse"}`}
     >
-      <span className="grid size-10 place-items-center rounded-full bg-amber-300 text-zinc-950 shadow-lg ring-1 ring-black/10 transition group-hover:scale-110 group-hover:bg-amber-200">
+      <span className="grid size-9 place-items-center rounded-full bg-amber-300 text-zinc-950 shadow-lg ring-1 ring-black/10 transition group-hover:scale-110 group-hover:bg-amber-200 md:size-10">
         <Chevron className="size-5" />
       </span>
       <span className="pointer-events-none hidden items-center gap-1.5 rounded-full bg-amber-300 px-2.5 py-1 text-[12px] font-semibold whitespace-nowrap text-zinc-950 opacity-0 shadow-lg transition group-hover:opacity-100 md:flex">

@@ -595,7 +595,8 @@ def monitor(kit, mid, cx, y, z, w=0.62, h=0.36, rot=0.0):
     before = len(kit.rooms[kit.cur])
     zb = z + 0.115
     with stamp(kit, tw=2.0):
-        kit.box(cx - w / 2, y - 0.011, zb, cx + w / 2, y, zb + h, "mon_body", r=0.004, seg=2, name="panel")
+        panel = kit.box(cx - w / 2, y - 0.011, zb, cx + w / 2, y, zb + h, "mon_body", r=0.004, seg=2, name="panel")
+        panel["keep"] = 1  # the screen hides most of its front: the build's cull would delete the bezel with it
         sy = y - 0.0122  # 1.2 mm proud of the panel, so the depth test never mixes them up
         scr = kit.quad((cx - w / 2 + 0.006, sy, zb + 0.019), (cx + w / 2 - 0.006, sy, zb + 0.019), (cx + w / 2 - 0.006, sy, zb + h - 0.006), (cx - w / 2 + 0.006, sy, zb + h - 0.006), "screen", "screen")
         kit.box(cx - w * 0.33, y - 0.001, zb + h * 0.18, cx + w * 0.33, y + 0.03, zb + h * 0.82, "mon_back", r=0.012, seg=3, name="back")
@@ -612,7 +613,8 @@ def tv(kit, tid, cx, cy, z, w=0.82, h=0.47, rot=0.0):
     before = len(kit.rooms[kit.cur])
     zb = z + 0.085
     with stamp(kit, tw=2.0):
-        kit.box(cx - w / 2, cy - 0.012, zb, cx + w / 2, cy + 0.006, zb + h, "mon_body", r=0.004, seg=2, name="tv_panel")
+        panel = kit.box(cx - w / 2, cy - 0.012, zb, cx + w / 2, cy + 0.006, zb + h, "mon_body", r=0.004, seg=2, name="tv_panel")
+        panel["keep"] = 1  # as for the monitors: the cull must not delete the bezel behind the screen
         sy = cy - 0.0132
         scr = kit.quad((cx - w / 2 + 0.008, sy, zb + 0.012), (cx + w / 2 - 0.008, sy, zb + 0.012), (cx + w / 2 - 0.008, sy, zb + h - 0.008), (cx - w / 2 + 0.008, sy, zb + h - 0.008), "screen", "tv_screen")
         kit.box(cx - w * 0.36, cy + 0.005, zb + h * 0.12, cx + w * 0.36, cy + 0.045, zb + h * 0.78, "black_plastic", r=0.012, seg=3, name="tv_back")

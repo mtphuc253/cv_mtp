@@ -194,7 +194,8 @@ def stamp_attrs(objs):
     for o in objs:
         me = o.data
         n = len(me.polygons)
-        for name, typ, val in (("tw", "FLOAT", float(o.get("tw", 1.0))), ("part", "INT", int(o.get("part", 0)))):
+        for name, typ, val in (("tw", "FLOAT", float(o.get("tw", 1.0))), ("part", "INT", int(o.get("part", 0))),
+                               ("keep", "INT", int(o.get("keep", 0)))):
             a = me.attributes.get(name) or me.attributes.new(name, typ, "FACE")
             a.data.foreach_set("value", [val] * n)
 
@@ -244,10 +245,11 @@ def cull(obj, others):
 
     bm = bmesh.new()
     bm.from_mesh(obj.data)
+    keep = bm.faces.layers.int.get("keep")
     doomed = []
     for f in bm.faces:
         n = f.normal
-        if n.length < 0.5:
+        if n.length < 0.5 or (keep and f[keep]):
             continue
         c = f.calc_center_median()
         if (n.y > 0.9 and c.y > O.Y1 + O.T - 0.01) or (n.x < -0.9 and c.x < O.X0 - O.T + 0.01) or (n.z < -0.9 and c.z < -0.14):

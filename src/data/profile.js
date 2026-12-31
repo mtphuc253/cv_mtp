@@ -1,4 +1,4 @@
-// Single source of truth for the CV. The chat UI renders it as rich cards and
+// Single source of truth for the CV. The chat UI sets it out as ready-made answers and
 // the Gemini system prompt (src/lib/chat-prompt.js) is built from the same data.
 // Content mirrors the PDF in public/ (MaiTanPhuc_Fullstack_Software_Engineer.pdf).
 
@@ -30,20 +30,25 @@ export const profile = {
 // An experience lists its bullets either flat (`description`) or under bold lead-in
 // lines (`groups`). Use experienceGroups() to read either shape the same way.
 //
-// Optional extras shown on the card:
-//   link    company website (also gives the "Visit" button)
-//   images  screenshots of it: { src, alt, caption, width, height, url? } — `url` is only the label in
-//           the browser frame (the company's domain when left out)
+// Optional extras shown with it:
+//   logo    the company's mark, in the ring beside the job (without one, the first letters of its name)
+//   tones   the company's two colours, for that ring and the job's card
+//   link    company website, linked from the company's name
+//   images  screenshots of it: { src, alt, caption, width, height }
 //   stats   headline numbers for a flat list
-//   groups  that carry a `metric` become tabs instead: `tab` is the short name on the tab, `title` heads the
-//           panel, and `icon` is one of product | design | seo | data | ai | content (see topic-responses.jsx)
+//   groups  that carry a `metric` become rows of results that open instead: `tab` is the area's short name,
+//           `title` heads the panel, and `icon` is one of product | design | seo | data | ai | content (see
+//           topic-responses.jsx)
 export const experiences = [
   {
     period: "SEP 2025 — PRESENT",
     title: "Software Engineer",
     company: "Freshdi - Global B2B Marketplace",
+    short: "Freshdi",
     location: "Ho Chi Minh City, Vietnam",
     link: "https://freshdi.com/",
+    logo: "/companies/logos/freshdi.webp",
+    tones: ["#3fdc8f", "#c4e24b"],
     images: [
       {
         src: "/companies/freshdi/marketplace-home.webp",
@@ -119,7 +124,7 @@ export const experiences = [
         tab: "Automation",
         title: "Content and data automation for Marketing and Sales",
         icon: "data",
-        metric: { value: "5x · 3x", label: "Marketing output · Sales speed" },
+        metric: { value: "5x, 3x", label: "Marketing output, Sales speed" },
         heading: "Automated content and data work, boosting Marketing productivity 5x and making Sales 3x faster:",
         bullets: [
           "Built LLM-driven blog and social pipelines and B2B marketplace scraping pipelines (multiprocessing, rotating proxies, crawl4ai, Gemini) that de-duplicate and categorize data into ready-to-use content and leads.",
@@ -144,14 +149,16 @@ export const experiences = [
     period: "SEP 2024 — SEP 2025",
     title: "Fullstack Developer",
     company: "HUNGPHUC CONSTRUCTION",
+    short: "HungPhuc",
     location: "Ho Chi Minh City, Vietnam",
     link: "https://www.hungphuc.io.vn/",
+    logo: "/companies/logos/hungphuc.webp",
+    tones: ["#ff7b72", "#7c9cff"],
     images: [
       {
         src: "/companies/hungphuc/home.webp",
         alt: "HungPhuc Construction website home page",
         caption: "Company website",
-        url: "hungphuc.io.vn",
         width: 1280,
         height: 808,
       },
@@ -159,7 +166,6 @@ export const experiences = [
         src: "/companies/hungphuc/cost-estimator.webp",
         alt: "HungPhuc Construction AI cost estimator page",
         caption: "AI cost estimator",
-        url: "hungphuc.io.vn/bang-gia",
         width: 1280,
         height: 808,
       },
@@ -180,7 +186,9 @@ export const experiences = [
     period: "DEC 2023 — APR 2024",
     title: "Intern Frontend Developer",
     company: "FPT Software",
+    short: "FPT Software",
     location: "Ho Chi Minh City, Vietnam",
+    tones: ["#ff9a4d", "#ffd166"],
     description: [
       "Developed a fresher and intern management system for FPT Software used by over 100 users (ReactJS, Redux, Firebase).",
       "Increased system efficiency by 10% by optimizing code, re-rendering interfaces properly and avoiding redundant API calls.",
@@ -193,7 +201,7 @@ export const experiences = [
 export const experienceGroups = (experience) => experience.groups ?? [{ bullets: experience.description }]
 
 // The highlight projects, in the CV's order.
-//   kind          the label over the title ("Personal project", "Capstone project")
+//   kind          what kind of work it was, beside the title ("Personal project", "Capstone project")
 //   summary       the lead-in line, then `bullets`
 //   technologies  rows by area, any of: frontend | graphics | mobile | backend | database | others (empty ones
 //                 are left out)
@@ -203,7 +211,7 @@ export const experienceGroups = (experience) => experience.groups ?? [{ bullets:
 export const projects = [
   {
     title: "3D Portfolio",
-    subtitle: "This portfolio as an office you walk round: cv-mtp.vercel.app/house",
+    subtitle: "This portfolio as an office you walk round",
     kind: "Personal project",
     summary:
       "A walkable 3D portfolio set in one baked-lit office: visitors move a mochi character around and open each CV section from the monitors, a book, a TV and a shelf:",

@@ -75,3 +75,10 @@ export const certificateCount = programmeCount + courseCount
 
 // "1 programme certificate", "19 course certificates"
 export const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`
+
+// Every certificate of a track, its own programme certificate first.
+export function trackItems(track) {
+  const items = track.courses.map((c) => ({ ...c, kind: null }))
+  if (track.kind) items.unshift({ code: track.code, title: track.title, date: track.date, kind: track.kind })
+  return items
+}
