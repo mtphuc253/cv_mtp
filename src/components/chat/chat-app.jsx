@@ -60,7 +60,8 @@ function TopBar({ topic, embedded, onHome, onTopic }) {
       <div className={css.actions}>
         {/* the same portfolio as a 3D office you walk round (not on a screen that is already in it) */}
         {!embedded && (
-          <Link href={housePath} className={css.action} aria-label="3D office">
+          // no prefetch: the office's page preloads 15 MB of models and textures, which would land on every visit here
+          <Link href={housePath} prefetch={false} className={css.action} aria-label="3D office">
             <Box />
             <span className={css.actionText}>3D office</span>
           </Link>
