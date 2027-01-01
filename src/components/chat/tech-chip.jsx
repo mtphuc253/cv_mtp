@@ -9,6 +9,7 @@ import {
   Database,
   FileText,
   Gauge,
+  GitBranch,
   ListChecks,
   MessageSquareText,
   MessagesSquare,
@@ -85,13 +86,14 @@ const GENERIC_ICONS = [
   [ClipboardCheck, ["UAT & test cases"]],
   [Workflow, ["BPMN"]],
   [Network, ["UML"]],
-  [Database, ["ERD", "SQL"]],
+  [Database, ["ERD", "SQL", "BigQuery"]],
   [Palette, ["Figma"]],
   [PenTool, ["Claude Design", "Draw.io"]],
   [StickyNote, ["Miro"]],
   [SquareKanban, ["Jira"]],
   [ChartColumn, ["Power BI"]],
   [Braces, ["JSON"]],
+  [GitBranch, ["GitHub"]],
 ]
 
 // a version number is not part of the name
